@@ -1,0 +1,112 @@
+{
+  "overall": {
+    "set": "dev",
+    "rules": 7,
+    "planted": 31,
+    "tp": 31,
+    "fn": 0,
+    "decoy_flags": 0,
+    "unlabelled": 0,
+    "recall": 1,
+    "precision": 1,
+    "pass": {
+      "recall": true,
+      "precision": true,
+      "decoy_flags_zero": true
+    }
+  },
+  "per_rule": {
+    "GS-001": {
+      "planted": 5,
+      "decoys": 6,
+      "tp": 5,
+      "fn": 0,
+      "decoy_flags": 0,
+      "unlabelled_findings": 0,
+      "recall": 1,
+      "precision": 1,
+      "missed": [],
+      "decoy_flagged": [],
+      "unlabelled": []
+    },
+    "GS-002": {
+      "planted": 5,
+      "decoys": 5,
+      "tp": 5,
+      "fn": 0,
+      "decoy_flags": 0,
+      "unlabelled_findings": 0,
+      "recall": 1,
+      "precision": 1,
+      "missed": [],
+      "decoy_flagged": [],
+      "unlabelled": []
+    },
+    "GS-003": {
+      "planted": 5,
+      "decoys": 6,
+      "tp": 5,
+      "fn": 0,
+      "decoy_flags": 0,
+      "unlabelled_findings": 0,
+      "recall": 1,
+      "precision": 1,
+      "missed": [],
+      "decoy_flagged": [],
+      "unlabelled": []
+    },
+    "GS-005": {
+      "planted": 4,
+      "decoys": 5,
+      "tp": 4,
+      "fn": 0,
+      "decoy_flags": 0,
+      "unlabelled_findings": 0,
+      "recall": 1,
+      "precision": 1,
+      "missed": [],
+      "decoy_flagged": [],
+      "unlabelled": []
+    },
+    "GS-010": {
+      "planted": 4,
+      "decoys": 5,
+      "tp": 4,
+      "fn": 0,
+      "decoy_flags": 0,
+      "unlabelled_findings": 0,
+      "recall": 1,
+      "precision": 1,
+      "missed": [],
+      "decoy_flagged": [],
+      "unlabelled": []
+    },
+    "GS-011": {
+      "planted": 4,
+      "decoys": 5,
+      "tp": 4,
+      "fn": 0,
+      "decoy_flags": 0,
+      "unlabelled_findings": 0,
+      "recall": 1,
+      "precision": 1,
+      "missed": [],
+      "decoy_flagged": [],
+      "unlabelled": []
+    },
+    "GS-012": {
+      "planted": 4,
+      "decoys": 4,
+      "tp": 4,
+      "fn": 0,
+      "decoy_flags": 0,
+      "unlabelled_findings": 0,
+      "recall": 1,
+      "precision": 1,
+      "missed": [],
+      "decoy_flagged": [],
+      "unlabelled": []
+    }
+  },
+  "generated_by": "eval/benchmark/score.mjs"
+}

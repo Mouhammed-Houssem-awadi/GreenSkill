@@ -64,7 +64,7 @@ export const GS011 = {
     if (segs[0]?.name !== 'from' || !has(segs, 'select') || has(segs, 'in', 'insert', 'update', 'upsert', 'delete')) return;
     if (!has(segs, 'eq', 'match', 'filter', 'ilike', 'like', 'contains', 'single', 'maybeSingle')) return;
     const loop = loopOf(node); if (!loop) return;
-    const bound = loopBoundNames(loop);
+    const bound = new Set([...loopBoundNames(loop), ...assignedNames(loop.kind === 'callback' ? loop.node.body : loop.node.statement)]); // iteration vars + counters mutated in the loop
     if (![...argRefs(segs)].some((r) => bound.has(r))) return; // same query each iteration is GS-010-like, not N+1 by key
     report({ node, loop, fix_class: 'template' });
   },
@@ -82,7 +82,8 @@ export const GS012 = {
     const arg = w.args?.[0]; if (!arg || ts.isArrayLiteralExpression(arg)) return;
     if (ts.isCallExpression(arg) && ts.isPropertyAccessExpression(arg.expression) && arg.expression.name.text === 'map') return; // already batched
     const loop = loopOf(node); if (!loop) return;
-    if (![...collectRefs(arg)].some((r) => loopBoundNames(loop).has(r))) return;
+    const bound = new Set([...loopBoundNames(loop), ...assignedNames(loop.kind === 'callback' ? loop.node.body : loop.node.statement)]);
+    if (![...collectRefs(arg)].some((r) => bound.has(r))) return;
     report({ node, loop, fix_class: 'template' });
   },
 };

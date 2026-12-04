@@ -1,6 +1,6 @@
 // core-js pack matchers. Admission status recorded in eval/rule-admission/status.json.
 import ts from 'typescript';
-import { loopOf, loopBoundNames, collectRefs, assignedNames, bindingNames } from '../ast.mjs';
+import { loopOf, loopBoundNames, collectRefs, assignedNames, carriedNames, bindingNames } from '../ast.mjs';
 
 const STRINGISH = /(str|string|text|name|url|uri|path|msg|message|content|line|html|query|title|label|key|id)$/i;
 const isNum = (n, v) => (ts.isNumericLiteral(n) && Number(n.text) === v) ||
@@ -105,7 +105,7 @@ export const GS003 = {
     if (/^(read|next|pop|shift|recv|receive|poll|readline|cancel|release|acquire|lock)$/i.test(callee)) return; // stream/queue consumption is sequential by nature
     if (resultControlsFlow(node, ln)) return; // `const r = await f(); if (r...) break/return`: each iteration decides whether to continue
     // loop-carried dependency: loop condition / call args use a variable assigned inside the loop
-    const assigned = assignedNames(ln.statement);
+    const assigned = carriedNames(ln.statement);
     const bound = loopBoundNames(loop);
     const carried = new Set([...assigned].filter((n) => !bound.has(n)));
     const depRefs = new Set();

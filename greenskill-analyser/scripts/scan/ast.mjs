@@ -91,6 +91,21 @@ export function assignedNames(root) {
   return out;
 }
 
+/** Like assignedNames, but ignores pure counters (i++, i += 1): those carry no data dependency between iterations. */
+export function carriedNames(root) {
+  const out = new Set();
+  const lit = (n) => ts.isNumericLiteral(n);
+  const visit = (x) => {
+    if (ts.isBinaryExpression(x) && x.operatorToken.kind >= K.FirstAssignment && x.operatorToken.kind <= K.LastAssignment) {
+      const counter = x.operatorToken.kind !== K.EqualsToken && lit(x.right);
+      if (!counter) collectRefs(x.left, out);
+    }
+    ts.forEachChild(x, visit);
+  };
+  visit(root);
+  return out;
+}
+
 /** Nearest enclosing named symbol path, e.g. "UserService.load" or "handler". */
 export function enclosingSymbol(node) {
   const parts = [];
