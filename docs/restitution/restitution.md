@@ -74,12 +74,11 @@ Formule : coût de l'analyse ÷ gain par exécution. Entrées : `executions_per_
 - **Évaluation incomplète** : les conditions 1 à 3 (prompt naïf, `/code-review`, skill de perf existant), les répétitions (≥ 3 par cellule) et l'étiquetage en aveugle n'ont **pas** été exécutés (pas de budget d'usage Claude) ; les 4 runs de la condition 5 sont des runs uniques. Les taux de déclenchement du skill ne sont pas mesurés (jeu de requêtes écrit dans `eval/triggers/`). L'optimisation de la description n'a pas été faite.
 - Seul un dépôt open source (CollabNote) a donné un correctif réel ; sans suite de tests, donc comportement non vérifié par les tests du projet. QuantiteQualite n'a, à ce jour, aucun correctif justifié.
 
-## 6. Script de démonstration (≈ 5 min)
+## 6. Script de démonstration (≈ 5 min, sans crédits)
 
-Préparer : `npm ci` à la racine, copier `eval/driver/demo-target` dans un dossier git et lier le skill dans `.claude/skills/`.
+Préparer : `npm ci` à la racine. Détails et sortie d'exemple : `demo/README.md`, `demo/sample-output.txt`.
 
-1. `claude` dans le projet, puis `/greenskill-analyser Analyse src/` : le skill valide la config, scanne (2 constats), explique le triage (2 × `FIX`, accessibles depuis une route).
-2. Montrer le diff de `green/GS-001` (Set hissé hors de la boucle) et de `green/GS-003` (pool de 5, résultats dans l'ordre) : petits, sans nouvelle dépendance.
-3. Montrer `report.md` : plages avant/après qui ne se chevauchent pas, mention **PROXY** sur GS-003, tas +8 % sur GS-001, tokens par phase, tableau de rentabilité.
-4. Montrer un résultat nul : lancer le skill sur QuantiteQualite → « rien à corriger », avec le coût de l'analyse affiché.
-5. Conclure sur les limites (section 5) : ce qui est mesuré, ce qui est un proxy, ce qui reste à évaluer.
+1. `npm run demo:live` : la démo exécute le vrai pipeline sans modèle et marque une pause entre les étapes. Commenter : **scan** (2 constats, AST) → **triage** (score et justification, 2 × `FIX`) → **correctif** (baseline sur le code non modifié, patch minimal, garde-fous, branches `green/*`, rien de poussé) → **mesure** (plages avant/après qui ne se chevauchent pas, **PROXY** sur GS-003, tas +8 % sur GS-001) → **rapport** (tokens « indisponibles » : aucun modèle appelé).
+2. Montrer un résultat nul, gratuit : scan + triage sur `eval/targets/quantite-qualite` → « rien à corriger ».
+3. Montrer `docs/restitution/restitution.md` et `eval/results/summary.md` pour les runs réels déjà enregistrés (CollabNote, atomic-crm, QuantiteQualite, tokens et coûts).
+4. Conclure sur les limites (section 5) : ce qui est mesuré, ce qui est un proxy, ce qui reste à évaluer.
