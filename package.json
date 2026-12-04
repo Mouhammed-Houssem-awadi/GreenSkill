@@ -1,0 +1,19 @@
+{
+  "name": "greenskill-workspace",
+  "private": true,
+  "type": "module",
+  "engines": { "node": ">=22" },
+  "scripts": {
+    "test": "vitest run",
+    "bench:admit": "node eval/rule-admission/run.mjs",
+    "bench:dev": "node eval/benchmark/score.mjs dev",
+    "bench:test": "node eval/benchmark/score.mjs test",
+    "results": "node eval/results/aggregate.mjs",
+    "validate-skill": "node greenskill-analyser/scripts/validate.mjs"
+  },
+  "devDependencies": {
+    "typescript": "^5.9.0",
+    "vitest": "^3.2.0",
+    "esbuild": "^0.25.0"
+  }
+}

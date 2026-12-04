@@ -1,0 +1,98 @@
+# PLAN.md — greenskill-analyser build checklist
+
+Spec: `CLAUDE.md`. Tick a box only when its **check** passes. Cut line = end of Phase 10.
+Legend: `[x]` done · `[ ]` todo · `[!]` blocked (reason noted)
+
+## Phase 0 — Setup
+- [x] Create `greenskill/` layout, move `CLAUDE.md` in, refresh spec (single phase, supabase/io packs, targets)
+- [x] Clone OSS candidates, pin SHAs, check licenses
+  - atomic-crm `3db4d5befc143a8def15ce4c1f504b0918a287fc` (MIT) · alfa-leetcode-api `783321143eb21b847a9b0119a37920f04ba3324a` (MIT)
+- [x] Workspace `package.json` + `.gitignore`
+- [x] `git init` in `greenskill/` (`eval/targets/*/` gitignored; clones pinned by SHA in this file)
+- [x] Install workspace deps (tsc 5.9.3, vitest 3.2.7 verified) — **check**: `npx tsc -v` and `npx vitest --version` work
+- [!] Baseline gates on alfa-leetcode-api (`npm ci --ignore-scripts`, `tsc --noEmit`, `npm test`) — blocked by permission; run in a sandbox or allow the rule. **check**: tests green on clean clone, results saved to `eval/targets/baselines.md`
+- [ ] Baseline gates on atomic-crm (`npm run typecheck`, `npm run test:unit:app`)
+- [ ] **User inputs**: QuantiteQualite GitHub URL + branch; user's own repo URL
+
+## Phase 1 — Rule admission (gate for every rule)
+- [x] Harness `eval/rule-admission/run.mjs`: runs each micro-benchmark on Node 22, writes `status.json` (admitted/demoted/dropped + threshold + numbers)
+- [ ] Micro-benchmarks for candidate rules: includes-in-loop vs Set, spread-in-reduce, await-in-loop vs capped concurrency, string concat, regex in loop, structuredClone vs JSON clone, sync fs in handler, whole-library import size (esbuild)
+- [ ] Call-count proxy benchmarks with mocked client: fetch in loop, supabase query in loop (N+1 → `.in()`), sequential inserts → batch
+- [ ] **Check**: every candidate rule has a recorded status; dropped/demoted rules documented with numbers; ≥5 rules admitted
+
+## Phase 2 — Scanner core
+- [ ] TS compiler API with `allowJs`; file walker honoring include/exclude
+- [ ] Loop/hot-context analysis (for/while/map/forEach/reduce, async callbacks)
+- [ ] Findings schema with stable `fingerprint` (no line numbers), end line/column, `fix_class`, `severity`
+- [ ] Suppressions `// greenskill-ignore GS-xxx: reason`; low-confidence regex fallback
+- [ ] Matchers for admitted `core-js` + `io` rules, one fixture test file per rule
+- [ ] **Check**: `npm test` green; each matcher has ≥1 positive and ≥1 decoy fixture; fingerprint unchanged after inserting unrelated lines
+
+## Phase 3 — Supabase + React matchers
+- [ ] `supabase` matchers: query in loop, `select('*')`/no columns, no limit/range, client per call/render, channel without `removeChannel`, repeated `auth.getSession`
+- [ ] `react` matchers: unstable effect deps, missing cleanup, derived state in effect, work in render
+- [ ] **Check**: fixtures green; scan of atomic-crm `src/` completes and produces a findings file
+
+## Phase 4 — Benchmark
+- [ ] `eval/benchmark/dev`: planted cases + decoys per admitted rule, `labels.json`
+- [ ] `eval/benchmark/test` (sealed): written once, not read during tuning
+- [ ] `eval/benchmark/score.mjs`: recall / precision / decoy-fix count
+- [ ] **Check**: dev meets recall ≥85%, precision ≥80%, 0 decoy fixes. Sealed test run **once** at Phase 11
+
+## Phase 5 — Hotness and triage
+- [ ] `hotness.mjs`: frequency × unit_cost × confidence (1–5 scales); thresholds FIX ≥30, MEASURE-FIRST 12–29, SKIP <12
+- [ ] Entry-point detection: React components, Express handlers, Vite/Next conventions, Supabase edge functions; unknown reachability → MEASURE-FIRST
+- [ ] `references/triage.md`
+- [ ] **Check**: on dev benchmark all decoys → SKIP/MEASURE-FIRST, planted hot cases → FIX; calibrated on dev only
+
+## Phase 6 — Fix pipeline
+- [ ] `worktree.mjs`: create worktree, setup step (deps, env files, pnpm symlinks), cleanup
+- [ ] `gate.mjs`: baseline gates on unpatched tree first, flaky rerun ×3, revert on new failure
+- [ ] Deterministic codemods (hoist, Set/Map, subpath import) + template-guided patch flow (await-loop, N+1)
+- [ ] Changed-line coverage check, differential fallback; no new dependencies
+- [ ] **Check**: on benchmark, a deliberately breaking patch is reverted; a good patch commits as `fix(GS-xxx)` on `green/<id>`; diff is minimal
+
+## Phase 7 — Measurement
+- [ ] `measure/run.mjs`: warm-up discarded, ≥7 runs, min/median/max, noise rule (non-overlapping ranges)
+- [ ] Call counters (fetch, supabase, fs) via mock/hook; React render counter; bundle diff via esbuild metafile
+- [ ] Scenario-hits-changed-code verification
+- [ ] **Check**: known fixed case shows gain passing the noise rule; a no-op change reports "no measurable gain"
+
+## Phase 8 — Report and token ledger
+- [ ] `eval/driver/`: each phase as headless `claude -p --output-format json`, usage written to `tokens.json`
+- [ ] Transcript-parse fallback labelled `approximate`; missing data reported "unavailable"
+- [ ] `report.mjs` + `assets/report-template.md`: gains, ledger, gain per 10k tokens, break-even sensitivity (`executions_per_day` × low/mid/high)
+- [ ] **Check**: one full run yields before/after + real `tokens.json` + sensitivity table, no hand entry
+
+## Phase 9 — SKILL.md and references
+- [ ] `SKILL.md` (<500 lines) encoding frame → scan → triage → fix → measure → report
+- [ ] Bilingual description within validator length; `references/catalogue.md`, `rules/<pack>.md` (TOC if >300 lines), `measure.md`, `config.md`
+- [ ] `.greenskill.json` support, diff scope; `validate-skill` script
+- [ ] **Check**: `npm run validate-skill` passes; skill loads in Claude Code; `/greenskill-analyser` runs on the benchmark
+
+## Phase 10 — End-to-end on real code (CUT LINE)
+- [ ] QuantiteQualite latest GitHub clone, SHA pinned, full pipeline
+- [ ] alfa-leetcode-api full pipeline (`io`, `core-js`)
+- [ ] atomic-crm scoped to `src/` (`supabase`, `react`)
+- [ ] Package `.skill`; check size
+- [ ] **Check**: ≥1 verified fix with measured gain on QuantiteQualite **and** ≥1 OSS repo; gates green; tokens recorded
+
+## Phase 11 — Evaluation
+- [ ] 5 conditions (naive, `/code-review`, existing perf skill, static-analysis only, ours) × targets × ≥3 runs
+- [ ] Blind labeling with rubric (comparator agent + human spot-check)
+- [ ] Sealed benchmark/test run once; results via `npm run results`
+- [ ] **Check**: tables regenerate from `eval/runs`; targets met or misses reported honestly
+
+## Phase 12 — Triggers and restitution
+- [ ] Trigger evals FR + EN incl. near-misses ("explain N+1", generic PR review)
+- [ ] Description optimization (last, `claude` CLI)
+- [ ] French restitution in `docs/restitution/`: detection, fixes, before/after, token ledger, break-even, limits; demo script
+- [ ] **Check**: trigger pass rates recorded; restitution reviewed by the team
+
+## Stretch
+- [ ] `game-loop` pack (phaser/pixi/howler) · `web-perf` pack · user's own repo + 1–2 more OSS · SARIF · CI baseline · monorepo
+
+## Log (append dated entries)
+- 2026-12-04: Phase 0 layout, spec refresh, clones and package.json done; installs/baselines blocked on permission.
+- 2026-12-04: git init, workspace deps installed. Admission harness + 5 benchmarks run on Node 22.22: GS-001 includes→Set admitted (n≥1000), GS-002 spread-in-reduce admitted (n≥100), GS-003 await-loop→capped pool admitted (latency proxy), GS-004 string `+=` dropped (ropes, confirmed), GS-005 regex-in-loop: `new RegExp(str)` still 2–5x slower than hoisted, contradicting the 'cached' assumption in CLAUDE.md for the constructor form; needs a literal-vs-constructor split before admission.
+- 2026-12-04: GS-005/006 split resolved: `new RegExp(constant)` in a loop is admitted (2–5x), regex literal in a loop is dropped (≈1x, noise). CLAUDE.md "regex literals and `new RegExp(str)` are cached" holds for literals only. Threshold for GS-001 varies between runs (n=100 vs 1000 at the margin): use n≥1000 as the conservative matcher condition. Admitted so far: GS-001, 002, 003 (proxy), 005 (4 of the ≥5 needed); dropped: 004, 006.

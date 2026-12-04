@@ -1,0 +1,4 @@
+node_modules/
+eval/runs/
+eval/targets/*/
+*.skill

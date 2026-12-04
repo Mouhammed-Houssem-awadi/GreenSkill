@@ -1,0 +1,356 @@
+{
+  "GS-001": {
+    "title": "Array.includes/indexOf in loop vs Set",
+    "node": "v22.22.1",
+    "status": "admitted",
+    "threshold_n": 100,
+    "minGain": 1.5,
+    "rows": [
+      {
+        "n": 10,
+        "before": {
+          "min": 0.00185,
+          "median": 0.002377,
+          "max": 0.144314
+        },
+        "after": {
+          "min": 0.002043,
+          "median": 0.00216,
+          "max": 0.014581
+        },
+        "significant": false,
+        "speedup": 1.1
+      },
+      {
+        "n": 100,
+        "before": {
+          "min": 0.025521,
+          "median": 0.026246,
+          "max": 0.027945
+        },
+        "after": {
+          "min": 0.015181,
+          "median": 0.015916,
+          "max": 0.019976
+        },
+        "significant": true,
+        "speedup": 1.65
+      },
+      {
+        "n": 1000,
+        "before": {
+          "min": 1.543001,
+          "median": 1.68326,
+          "max": 2.020002
+        },
+        "after": {
+          "min": 0.187461,
+          "median": 0.199299,
+          "max": 1.091054
+        },
+        "significant": true,
+        "speedup": 8.45
+      },
+      {
+        "n": 10000,
+        "before": {
+          "min": 135.812354,
+          "median": 141.558189,
+          "max": 169.434331
+        },
+        "after": {
+          "min": 1.158921,
+          "median": 1.279013,
+          "max": 3.004726
+        },
+        "significant": true,
+        "speedup": 110.68
+      }
+    ]
+  },
+  "GS-002": {
+    "title": "Spread accumulator in reduce vs mutation",
+    "node": "v22.22.1",
+    "status": "admitted",
+    "threshold_n": 100,
+    "minGain": 1.5,
+    "rows": [
+      {
+        "n": 10,
+        "before": {
+          "min": 0.004729,
+          "median": 0.005408,
+          "max": 0.012837
+        },
+        "after": {
+          "min": 0.00117,
+          "median": 0.001267,
+          "max": 0.011149
+        },
+        "significant": false,
+        "speedup": 4.27
+      },
+      {
+        "n": 100,
+        "before": {
+          "min": 0.188157,
+          "median": 0.365445,
+          "max": 0.805209
+        },
+        "after": {
+          "min": 0.011528,
+          "median": 0.011779,
+          "max": 0.014742
+        },
+        "significant": true,
+        "speedup": 31.03
+      },
+      {
+        "n": 1000,
+        "before": {
+          "min": 112.634426,
+          "median": 116.078675,
+          "max": 120.769024
+        },
+        "after": {
+          "min": 0.108587,
+          "median": 0.11134,
+          "max": 0.190075
+        },
+        "significant": true,
+        "speedup": 1042.56
+      },
+      {
+        "n": 5000,
+        "before": {
+          "min": 5369.321678,
+          "median": 5512.670215,
+          "max": 5712.232975
+        },
+        "after": {
+          "min": 0.435851,
+          "median": 0.448032,
+          "max": 2.733762
+        },
+        "significant": true,
+        "speedup": 12304.19
+      }
+    ]
+  },
+  "GS-003": {
+    "title": "Sequential await in loop vs capped concurrency (latency proxy)",
+    "node": "v22.22.1",
+    "status": "admitted",
+    "threshold_n": 2,
+    "minGain": 1.5,
+    "rows": [
+      {
+        "n": 2,
+        "before": {
+          "min": 4.363076,
+          "median": 4.550494,
+          "max": 5.018069
+        },
+        "after": {
+          "min": 2.228849,
+          "median": 2.277173,
+          "max": 2.426766
+        },
+        "significant": true,
+        "speedup": 2
+      },
+      {
+        "n": 10,
+        "before": {
+          "min": 21.147569,
+          "median": 22.266217,
+          "max": 22.54447
+        },
+        "after": {
+          "min": 3.57317,
+          "median": 4.529732,
+          "max": 5.137993
+        },
+        "significant": true,
+        "speedup": 4.92
+      },
+      {
+        "n": 50,
+        "before": {
+          "min": 110.899119,
+          "median": 112.135875,
+          "max": 113.367939
+        },
+        "after": {
+          "min": 21.933367,
+          "median": 22.628544,
+          "max": 23.236098
+        },
+        "significant": true,
+        "speedup": 4.96
+      }
+    ]
+  },
+  "GS-004": {
+    "title": "String += in loop vs array join",
+    "node": "v22.22.1",
+    "status": "dropped",
+    "threshold_n": null,
+    "minGain": 1.5,
+    "rows": [
+      {
+        "n": 100,
+        "before": {
+          "min": 0.014148,
+          "median": 0.014301,
+          "max": 0.039787
+        },
+        "after": {
+          "min": 0.021499,
+          "median": 0.021832,
+          "max": 0.050795
+        },
+        "significant": false,
+        "speedup": 0.66
+      },
+      {
+        "n": 10000,
+        "before": {
+          "min": 0.414219,
+          "median": 0.49411,
+          "max": 1.202616
+        },
+        "after": {
+          "min": 0.650694,
+          "median": 0.966654,
+          "max": 2.232171
+        },
+        "significant": false,
+        "speedup": 0.51
+      },
+      {
+        "n": 200000,
+        "before": {
+          "min": 20.428601,
+          "median": 31.558981,
+          "max": 61.821067
+        },
+        "after": {
+          "min": 34.70925,
+          "median": 39.625909,
+          "max": 45.603043
+        },
+        "significant": false,
+        "speedup": 0.8
+      }
+    ]
+  },
+  "GS-005": {
+    "title": "new RegExp(constant string) in loop vs hoisted",
+    "node": "v22.22.1",
+    "status": "admitted",
+    "threshold_n": 100,
+    "minGain": 1.5,
+    "rows": [
+      {
+        "n": 100,
+        "before": {
+          "min": 0.028415,
+          "median": 0.028983,
+          "max": 0.035204
+        },
+        "after": {
+          "min": 0.011333,
+          "median": 0.011884,
+          "max": 0.014981
+        },
+        "significant": true,
+        "speedup": 2.44
+      },
+      {
+        "n": 10000,
+        "before": {
+          "min": 1.561909,
+          "median": 1.727804,
+          "max": 2.467172
+        },
+        "after": {
+          "min": 0.456779,
+          "median": 0.528465,
+          "max": 15.138322
+        },
+        "significant": false,
+        "speedup": 3.27
+      },
+      {
+        "n": 200000,
+        "before": {
+          "min": 28.098385,
+          "median": 31.494014,
+          "max": 38.400828
+        },
+        "after": {
+          "min": 6.864346,
+          "median": 7.374952,
+          "max": 7.853602
+        },
+        "significant": true,
+        "speedup": 4.27
+      }
+    ]
+  },
+  "GS-006": {
+    "title": "Regex LITERAL in loop body vs hoisted (expected: no gain)",
+    "node": "v22.22.1",
+    "status": "dropped",
+    "threshold_n": null,
+    "minGain": 1.5,
+    "rows": [
+      {
+        "n": 100,
+        "before": {
+          "min": 0.012862,
+          "median": 0.013023,
+          "max": 0.017286
+        },
+        "after": {
+          "min": 0.012112,
+          "median": 0.012717,
+          "max": 0.025282
+        },
+        "significant": false,
+        "speedup": 1.02
+      },
+      {
+        "n": 10000,
+        "before": {
+          "min": 0.465152,
+          "median": 0.496561,
+          "max": 2.386307
+        },
+        "after": {
+          "min": 0.435317,
+          "median": 0.545772,
+          "max": 1.26442
+        },
+        "significant": false,
+        "speedup": 0.91
+      },
+      {
+        "n": 200000,
+        "before": {
+          "min": 6.790431,
+          "median": 8.062686,
+          "max": 10.358248
+        },
+        "after": {
+          "min": 8.38893,
+          "median": 8.568224,
+          "max": 9.350751
+        },
+        "significant": false,
+        "speedup": 0.94
+      }
+    ]
+  }
+}
