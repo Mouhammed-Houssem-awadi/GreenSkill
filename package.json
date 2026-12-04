@@ -2,7 +2,9 @@
   "name": "greenskill-workspace",
   "private": true,
   "type": "module",
-  "engines": { "node": ">=22" },
+  "engines": {
+    "node": ">=22"
+  },
   "scripts": {
     "test": "vitest run",
     "bench:admit": "node eval/rule-admission/run.mjs",
@@ -12,8 +14,9 @@
     "validate-skill": "node greenskill-analyser/scripts/validate.mjs"
   },
   "devDependencies": {
+    "esbuild": "^0.25.0",
+    "lodash": "^4.18.1",
     "typescript": "^5.9.0",
-    "vitest": "^3.2.0",
-    "esbuild": "^0.25.0"
+    "vitest": "^3.2.0"
   }
 }

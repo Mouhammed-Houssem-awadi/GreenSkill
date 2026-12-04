@@ -16,9 +16,9 @@ Legend: `[x]` done · `[ ]` todo · `[!]` blocked (reason noted)
 
 ## Phase 1 — Rule admission (gate for every rule)
 - [x] Harness `eval/rule-admission/run.mjs`: runs each micro-benchmark on Node 22, writes `status.json` (admitted/demoted/dropped + threshold + numbers)
-- [ ] Micro-benchmarks for candidate rules: includes-in-loop vs Set, spread-in-reduce, await-in-loop vs capped concurrency, string concat, regex in loop, structuredClone vs JSON clone, sync fs in handler, whole-library import size (esbuild)
-- [ ] Call-count proxy benchmarks with mocked client: fetch in loop, supabase query in loop (N+1 → `.in()`), sequential inserts → batch
-- [ ] **Check**: every candidate rule has a recorded status; dropped/demoted rules documented with numbers; ≥5 rules admitted
+- [x] Micro-benchmarks for candidate rules: includes-in-loop vs Set, spread-in-reduce, await-in-loop vs capped concurrency, string concat, regex in loop, structuredClone vs JSON clone, sync fs in handler, whole-library import size (esbuild)
+- [x] Call-count proxy benchmarks with mocked client: fetch in loop, supabase query in loop (N+1 → `.in()`), sequential inserts → batch
+- [x] **Check**: every candidate rule has a recorded status; dropped/demoted rules documented with numbers; ≥5 rules admitted
 
 ## Phase 2 — Scanner core
 - [ ] TS compiler API with `allowJs`; file walker honoring include/exclude
@@ -96,3 +96,4 @@ Legend: `[x]` done · `[ ]` todo · `[!]` blocked (reason noted)
 - 2026-12-04: Phase 0 layout, spec refresh, clones and package.json done; installs/baselines blocked on permission.
 - 2026-12-04: git init, workspace deps installed. Admission harness + 5 benchmarks run on Node 22.22: GS-001 includes→Set admitted (n≥1000), GS-002 spread-in-reduce admitted (n≥100), GS-003 await-loop→capped pool admitted (latency proxy), GS-004 string `+=` dropped (ropes, confirmed), GS-005 regex-in-loop: `new RegExp(str)` still 2–5x slower than hoisted, contradicting the 'cached' assumption in CLAUDE.md for the constructor form; needs a literal-vs-constructor split before admission.
 - 2026-12-04: GS-005/006 split resolved: `new RegExp(constant)` in a loop is admitted (2–5x), regex literal in a loop is dropped (≈1x, noise). CLAUDE.md "regex literals and `new RegExp(str)` are cached" holds for literals only. Threshold for GS-001 varies between runs (n=100 vs 1000 at the margin): use n≥1000 as the conservative matcher condition. Admitted so far: GS-001, 002, 003 (proxy), 005 (4 of the ≥5 needed); dropped: 004, 006.
+- 2026-12-04: Phase 1 benchmarks complete (GS-001..012, Node 22.22.1). Admitted (8): GS-001 includes→Set (n≥1000 conservative), 002 spread-in-reduce, 003 await-loop→capped pool (proxy), 005 `new RegExp` in loop, 009 whole-lodash import → subpath (6.06x bytes), 010 fetch dedupe+cap (proxy), 011 supabase `.eq` loop→`.in()` (proxy, 5–106x), 012 sequential inserts→batch (proxy, 5–102x). Dropped: 004 string `+=`, 006 regex literal in loop, 007 structuredClone (0.45x: it is SLOWER than JSON clone here, and not behavior-preserving, so no rule). GS-008 sync fs: wall time shows no gain (~), but the real cost is event-loop blocking, which wall time doesn't capture; status kept 'dropped' on wall time, to be re-benchmarked with event-loop-lag metric in Phase 7 before final call (do not auto-fix meanwhile). Proxy rules (003, 010–012) are call-count/latency on a mocked 2ms client, labelled proxy; real gain depends on real latency.

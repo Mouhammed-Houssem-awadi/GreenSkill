@@ -9,62 +9,62 @@
       {
         "n": 10,
         "before": {
-          "min": 0.00185,
-          "median": 0.002377,
-          "max": 0.144314
+          "min": 0.00152,
+          "median": 0.001944,
+          "max": 0.169598
         },
         "after": {
-          "min": 0.002043,
-          "median": 0.00216,
-          "max": 0.014581
+          "min": 0.001611,
+          "median": 0.001654,
+          "max": 0.008457
         },
         "significant": false,
-        "speedup": 1.1
+        "speedup": 1.18
       },
       {
         "n": 100,
         "before": {
-          "min": 0.025521,
-          "median": 0.026246,
-          "max": 0.027945
+          "min": 0.020876,
+          "median": 0.021544,
+          "max": 0.026652
         },
         "after": {
-          "min": 0.015181,
-          "median": 0.015916,
-          "max": 0.019976
+          "min": 0.01076,
+          "median": 0.011139,
+          "max": 0.015542
         },
         "significant": true,
-        "speedup": 1.65
+        "speedup": 1.93
       },
       {
         "n": 1000,
         "before": {
-          "min": 1.543001,
-          "median": 1.68326,
-          "max": 2.020002
+          "min": 1.40783,
+          "median": 1.558711,
+          "max": 2.235064
         },
         "after": {
-          "min": 0.187461,
-          "median": 0.199299,
-          "max": 1.091054
+          "min": 0.202871,
+          "median": 0.216181,
+          "max": 1.305289
         },
         "significant": true,
-        "speedup": 8.45
+        "speedup": 7.21
       },
       {
         "n": 10000,
         "before": {
-          "min": 135.812354,
-          "median": 141.558189,
-          "max": 169.434331
+          "min": 163.30394,
+          "median": 191.988926,
+          "max": 236.149387
         },
         "after": {
-          "min": 1.158921,
-          "median": 1.279013,
-          "max": 3.004726
+          "min": 1.43125,
+          "median": 1.571533,
+          "max": 3.968392
         },
         "significant": true,
-        "speedup": 110.68
+        "speedup": 122.17
       }
     ]
   },
@@ -78,62 +78,62 @@
       {
         "n": 10,
         "before": {
-          "min": 0.004729,
-          "median": 0.005408,
-          "max": 0.012837
+          "min": 0.005638,
+          "median": 0.00722,
+          "max": 0.029521
         },
         "after": {
-          "min": 0.00117,
-          "median": 0.001267,
-          "max": 0.011149
+          "min": 0.001329,
+          "median": 0.001432,
+          "max": 0.014858
         },
         "significant": false,
-        "speedup": 4.27
+        "speedup": 5.04
       },
       {
         "n": 100,
         "before": {
-          "min": 0.188157,
-          "median": 0.365445,
-          "max": 0.805209
+          "min": 0.232006,
+          "median": 0.471653,
+          "max": 1.229036
         },
         "after": {
-          "min": 0.011528,
-          "median": 0.011779,
-          "max": 0.014742
+          "min": 0.014919,
+          "median": 0.015537,
+          "max": 0.019387
         },
         "significant": true,
-        "speedup": 31.03
+        "speedup": 30.36
       },
       {
         "n": 1000,
         "before": {
-          "min": 112.634426,
-          "median": 116.078675,
-          "max": 120.769024
+          "min": 104.190386,
+          "median": 113.154917,
+          "max": 365.716516
         },
         "after": {
-          "min": 0.108587,
-          "median": 0.11134,
-          "max": 0.190075
+          "min": 0.103165,
+          "median": 0.114166,
+          "max": 0.19065
         },
         "significant": true,
-        "speedup": 1042.56
+        "speedup": 991.14
       },
       {
         "n": 5000,
         "before": {
-          "min": 5369.321678,
-          "median": 5512.670215,
-          "max": 5712.232975
+          "min": 5079.222305,
+          "median": 5096.08031,
+          "max": 5237.643894
         },
         "after": {
-          "min": 0.435851,
-          "median": 0.448032,
-          "max": 2.733762
+          "min": 0.390137,
+          "median": 0.405115,
+          "max": 0.434926
         },
         "significant": true,
-        "speedup": 12304.19
+        "speedup": 12579.34
       }
     ]
   },
@@ -147,47 +147,47 @@
       {
         "n": 2,
         "before": {
-          "min": 4.363076,
-          "median": 4.550494,
-          "max": 5.018069
+          "min": 4.41484,
+          "median": 4.60173,
+          "max": 5.310156
         },
         "after": {
-          "min": 2.228849,
-          "median": 2.277173,
-          "max": 2.426766
+          "min": 2.268366,
+          "median": 2.288561,
+          "max": 2.415949
         },
         "significant": true,
-        "speedup": 2
+        "speedup": 2.01
       },
       {
         "n": 10,
         "before": {
-          "min": 21.147569,
-          "median": 22.266217,
-          "max": 22.54447
+          "min": 22.026144,
+          "median": 22.947524,
+          "max": 23.018282
         },
         "after": {
-          "min": 3.57317,
-          "median": 4.529732,
-          "max": 5.137993
+          "min": 4.581076,
+          "median": 4.755632,
+          "max": 5.631749
         },
         "significant": true,
-        "speedup": 4.92
+        "speedup": 4.83
       },
       {
         "n": 50,
         "before": {
-          "min": 110.899119,
-          "median": 112.135875,
-          "max": 113.367939
+          "min": 112.500531,
+          "median": 113.918548,
+          "max": 115.720222
         },
         "after": {
-          "min": 21.933367,
-          "median": 22.628544,
-          "max": 23.236098
+          "min": 22.848005,
+          "median": 23.195337,
+          "max": 24.161212
         },
         "significant": true,
-        "speedup": 4.96
+        "speedup": 4.91
       }
     ]
   },
@@ -201,47 +201,47 @@
       {
         "n": 100,
         "before": {
-          "min": 0.014148,
-          "median": 0.014301,
-          "max": 0.039787
+          "min": 0.014533,
+          "median": 0.015257,
+          "max": 0.018825
         },
         "after": {
-          "min": 0.021499,
-          "median": 0.021832,
-          "max": 0.050795
+          "min": 0.021191,
+          "median": 0.021962,
+          "max": 0.053082
         },
         "significant": false,
-        "speedup": 0.66
+        "speedup": 0.69
       },
       {
         "n": 10000,
         "before": {
-          "min": 0.414219,
-          "median": 0.49411,
-          "max": 1.202616
+          "min": 0.32054,
+          "median": 0.422829,
+          "max": 2.976464
         },
         "after": {
-          "min": 0.650694,
-          "median": 0.966654,
-          "max": 2.232171
+          "min": 0.479794,
+          "median": 0.506501,
+          "max": 0.999754
         },
         "significant": false,
-        "speedup": 0.51
+        "speedup": 0.83
       },
       {
         "n": 200000,
         "before": {
-          "min": 20.428601,
-          "median": 31.558981,
-          "max": 61.821067
+          "min": 17.367904,
+          "median": 30.281829,
+          "max": 43.378289
         },
         "after": {
-          "min": 34.70925,
-          "median": 39.625909,
-          "max": 45.603043
+          "min": 27.175735,
+          "median": 32.066371,
+          "max": 43.183753
         },
         "significant": false,
-        "speedup": 0.8
+        "speedup": 0.94
       }
     ]
   },
@@ -255,47 +255,47 @@
       {
         "n": 100,
         "before": {
-          "min": 0.028415,
-          "median": 0.028983,
-          "max": 0.035204
+          "min": 0.023367,
+          "median": 0.023932,
+          "max": 0.029163
         },
         "after": {
-          "min": 0.011333,
-          "median": 0.011884,
-          "max": 0.014981
+          "min": 0.010088,
+          "median": 0.010261,
+          "max": 0.013089
         },
         "significant": true,
-        "speedup": 2.44
+        "speedup": 2.33
       },
       {
         "n": 10000,
         "before": {
-          "min": 1.561909,
-          "median": 1.727804,
-          "max": 2.467172
+          "min": 1.349311,
+          "median": 1.466754,
+          "max": 2.06985
         },
         "after": {
-          "min": 0.456779,
-          "median": 0.528465,
-          "max": 15.138322
+          "min": 0.325201,
+          "median": 0.346862,
+          "max": 0.814366
         },
-        "significant": false,
-        "speedup": 3.27
+        "significant": true,
+        "speedup": 4.23
       },
       {
         "n": 200000,
         "before": {
-          "min": 28.098385,
-          "median": 31.494014,
-          "max": 38.400828
+          "min": 24.703044,
+          "median": 25.124674,
+          "max": 30.985466
         },
         "after": {
-          "min": 6.864346,
-          "median": 7.374952,
-          "max": 7.853602
+          "min": 4.703495,
+          "median": 4.868188,
+          "max": 5.319243
         },
         "significant": true,
-        "speedup": 4.27
+        "speedup": 5.16
       }
     ]
   },
@@ -309,47 +309,359 @@
       {
         "n": 100,
         "before": {
-          "min": 0.012862,
-          "median": 0.013023,
-          "max": 0.017286
+          "min": 0.013271,
+          "median": 0.013446,
+          "max": 0.020867
         },
         "after": {
-          "min": 0.012112,
-          "median": 0.012717,
-          "max": 0.025282
+          "min": 0.014331,
+          "median": 0.014594,
+          "max": 0.021925
         },
         "significant": false,
-        "speedup": 1.02
+        "speedup": 0.92
       },
       {
         "n": 10000,
         "before": {
-          "min": 0.465152,
-          "median": 0.496561,
-          "max": 2.386307
+          "min": 0.380827,
+          "median": 0.465269,
+          "max": 1.442792
         },
         "after": {
-          "min": 0.435317,
-          "median": 0.545772,
-          "max": 1.26442
+          "min": 0.345732,
+          "median": 0.393466,
+          "max": 0.951205
         },
         "significant": false,
-        "speedup": 0.91
+        "speedup": 1.18
       },
       {
         "n": 200000,
         "before": {
-          "min": 6.790431,
-          "median": 8.062686,
-          "max": 10.358248
+          "min": 4.741598,
+          "median": 4.969617,
+          "max": 8.472224
         },
         "after": {
-          "min": 8.38893,
-          "median": 8.568224,
-          "max": 9.350751
+          "min": 4.676224,
+          "median": 4.75314,
+          "max": 4.973021
         },
         "significant": false,
-        "speedup": 0.94
+        "speedup": 1.05
+      }
+    ]
+  },
+  "GS-007": {
+    "title": "JSON.parse(JSON.stringify(x)) vs structuredClone (perf only; NOT behavior-preserving)",
+    "node": "v22.22.1",
+    "status": "dropped",
+    "threshold_n": null,
+    "minGain": 1.5,
+    "rows": [
+      {
+        "n": 10,
+        "before": {
+          "min": 0.013201,
+          "median": 0.013673,
+          "max": 0.017685
+        },
+        "after": {
+          "min": 0.028625,
+          "median": 0.030713,
+          "max": 0.037698
+        },
+        "significant": false,
+        "speedup": 0.45
+      },
+      {
+        "n": 1000,
+        "before": {
+          "min": 1.150391,
+          "median": 1.182273,
+          "max": 1.274563
+        },
+        "after": {
+          "min": 2.449302,
+          "median": 2.497855,
+          "max": 3.288306
+        },
+        "significant": false,
+        "speedup": 0.47
+      },
+      {
+        "n": 20000,
+        "before": {
+          "min": 24.987888,
+          "median": 26.256317,
+          "max": 33.689992
+        },
+        "after": {
+          "min": 54.589614,
+          "median": 58.010162,
+          "max": 78.792407
+        },
+        "significant": false,
+        "speedup": 0.45
+      }
+    ]
+  },
+  "GS-008": {
+    "title": "readFileSync in request handler vs fs.promises (K concurrent requests, wall time)",
+    "node": "v22.22.1",
+    "status": "dropped",
+    "threshold_n": null,
+    "minGain": 1.2,
+    "rows": [
+      {
+        "n": 4,
+        "before": {
+          "min": 3.75643,
+          "median": 11.510239,
+          "max": 14.226529
+        },
+        "after": {
+          "min": 2.876347,
+          "median": 3.853959,
+          "max": 7.268907
+        },
+        "significant": false,
+        "speedup": 2.99
+      },
+      {
+        "n": 32,
+        "before": {
+          "min": 18.950874,
+          "median": 20.223459,
+          "max": 41.200764
+        },
+        "after": {
+          "min": 17.833124,
+          "median": 22.98214,
+          "max": 31.477002
+        },
+        "significant": false,
+        "speedup": 0.88
+      },
+      {
+        "n": 128,
+        "before": {
+          "min": 84.894457,
+          "median": 89.187703,
+          "max": 111.528731
+        },
+        "after": {
+          "min": 59.544315,
+          "median": 67.963288,
+          "max": 128.727365
+        },
+        "significant": false,
+        "speedup": 1.31
+      }
+    ]
+  },
+  "GS-009": {
+    "title": "import _ from 'lodash' vs 'lodash/debounce' (bundle bytes, esbuild minified)",
+    "node": "v22.22.1",
+    "status": "admitted",
+    "threshold_n": 1,
+    "minGain": 2,
+    "rows": [
+      {
+        "n": 1,
+        "before": {
+          "min": 26.247685,
+          "median": 30.264695,
+          "max": 39.679132
+        },
+        "after": {
+          "min": 4.719171,
+          "median": 4.996064,
+          "max": 5.769793
+        },
+        "significant": true,
+        "speedup": 6.06
+      }
+    ]
+  },
+  "GS-010": {
+    "title": "fetch per item (50% duplicate URLs) sequential vs dedupe + capped concurrency [PROXY: mocked client]",
+    "node": "v22.22.1",
+    "status": "admitted",
+    "threshold_n": 4,
+    "minGain": 1.5,
+    "rows": [
+      {
+        "n": 4,
+        "before": {
+          "min": 8.055882,
+          "median": 9.227608,
+          "max": 9.368
+        },
+        "after": {
+          "min": 1.984714,
+          "median": 2.459622,
+          "max": 2.855726
+        },
+        "significant": true,
+        "speedup": 3.75,
+        "before_calls": 4,
+        "after_calls": 2
+      },
+      {
+        "n": 20,
+        "before": {
+          "min": 43.972493,
+          "median": 45.69391,
+          "max": 47.063805
+        },
+        "after": {
+          "min": 4.555899,
+          "median": 4.781537,
+          "max": 5.823867
+        },
+        "significant": true,
+        "speedup": 9.56,
+        "before_calls": 20,
+        "after_calls": 10
+      },
+      {
+        "n": 60,
+        "before": {
+          "min": 134.930338,
+          "median": 136.116724,
+          "max": 140.731206
+        },
+        "after": {
+          "min": 13.378838,
+          "median": 14.068439,
+          "max": 14.63772
+        },
+        "significant": true,
+        "speedup": 9.68,
+        "before_calls": 60,
+        "after_calls": 30
+      }
+    ]
+  },
+  "GS-011": {
+    "title": "supabase query in loop (.eq per id) vs single .in() [PROXY: mocked client]",
+    "node": "v22.22.1",
+    "status": "admitted",
+    "threshold_n": 5,
+    "minGain": 1.5,
+    "rows": [
+      {
+        "n": 5,
+        "before": {
+          "min": 11.13019,
+          "median": 11.505232,
+          "max": 11.692516
+        },
+        "after": {
+          "min": 2.003702,
+          "median": 2.256072,
+          "max": 2.416586
+        },
+        "significant": true,
+        "speedup": 5.1,
+        "before_calls": 5,
+        "after_calls": 1
+      },
+      {
+        "n": 25,
+        "before": {
+          "min": 54.736042,
+          "median": 55.999217,
+          "max": 57.153927
+        },
+        "after": {
+          "min": 2.238069,
+          "median": 2.262109,
+          "max": 2.793891
+        },
+        "significant": true,
+        "speedup": 24.76,
+        "before_calls": 25,
+        "after_calls": 1
+      },
+      {
+        "n": 100,
+        "before": {
+          "min": 214.531044,
+          "median": 225.097918,
+          "max": 227.117298
+        },
+        "after": {
+          "min": 2.102075,
+          "median": 2.120341,
+          "max": 2.185078
+        },
+        "significant": true,
+        "speedup": 106.16,
+        "before_calls": 100,
+        "after_calls": 1
+      }
+    ]
+  },
+  "GS-012": {
+    "title": "sequential single-row inserts vs one batched insert [PROXY: mocked client]",
+    "node": "v22.22.1",
+    "status": "admitted",
+    "threshold_n": 5,
+    "minGain": 1.5,
+    "rows": [
+      {
+        "n": 5,
+        "before": {
+          "min": 10.394896,
+          "median": 11.45003,
+          "max": 11.833127
+        },
+        "after": {
+          "min": 2.12588,
+          "median": 2.218238,
+          "max": 2.459655
+        },
+        "significant": true,
+        "speedup": 5.16,
+        "before_calls": 5,
+        "after_calls": 1
+      },
+      {
+        "n": 25,
+        "before": {
+          "min": 54.898846,
+          "median": 56.606763,
+          "max": 56.92168
+        },
+        "after": {
+          "min": 2.150797,
+          "median": 2.223999,
+          "max": 2.363363
+        },
+        "significant": true,
+        "speedup": 25.45,
+        "before_calls": 25,
+        "after_calls": 1
+      },
+      {
+        "n": 100,
+        "before": {
+          "min": 219.956391,
+          "median": 225.420059,
+          "max": 226.981207
+        },
+        "after": {
+          "min": 2.139351,
+          "median": 2.215657,
+          "max": 2.365787
+        },
+        "significant": true,
+        "speedup": 101.74,
+        "before_calls": 100,
+        "after_calls": 1
       }
     ]
   }

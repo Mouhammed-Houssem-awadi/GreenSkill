@@ -9,9 +9,10 @@ const here = dirname(fileURLToPath(import.meta.url));
 const RUNS = 9, WARMUP = 1;
 const filter = process.argv[2];
 
+let last;
 async function time(fn, ctx) {
   const t0 = process.hrtime.bigint();
-  await fn(ctx);
+  last = await fn(ctx);
   return Number(process.hrtime.bigint() - t0) / 1e6;
 }
 async function sample(fn, ctx) {
@@ -35,7 +36,9 @@ for (const d of dirs) {
     const after = await sample(b.after, ctx);
     const significant = after.max < before.min;       // noise rule
     const speedup = before.median / after.median;
-    rows.push({ n, before, after, significant, speedup: +speedup.toFixed(2) });
+    const row = { n, before, after, significant, speedup: +speedup.toFixed(2) };
+    if (b.counts) { row.before_calls = (await b.before(ctx), b.counts(ctx)); row.after_calls = (await b.after(ctx), b.counts(ctx)); }
+    rows.push(row);
   }
   const minGain = b.minGain ?? 1.5;
   const winners = rows.filter(r => r.significant && r.speedup >= minGain);
