@@ -1,5 +1,5 @@
 // io pack matchers.
-import ts from 'typescript';
+import ts from '../../vendor/ts.mjs';
 import { loopOf, loopBoundNames, collectRefs, assignedNames } from '../ast.mjs';
 
 const BARE = new Set(['fetch', '$fetch', 'ky', 'got']);

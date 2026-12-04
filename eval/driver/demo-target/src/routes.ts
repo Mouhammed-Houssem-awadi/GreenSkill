@@ -3,7 +3,8 @@ import { fetchPrice } from './prices.ts';
 
 export interface Item { id: string; qty: number }
 
-export function visibleItems(items: Item[], hidden: string[]): Item[] {
+export function visibleItems(req: { items: Item[]; hidden: string[] }): Item[] {
+  const { items, hidden } = req;
   const visible: Item[] = [];
   for (const item of items) {
     if (!hidden.includes(item.id)) visible.push(item);
@@ -19,5 +20,5 @@ export async function priceAll(ids: string[]): Promise<number[]> {
   return out;
 }
 
-app.get('/visible', (req: { items: Item[]; hidden: string[] }) => visibleItems(req.items, req.hidden));
+app.get('/visible', visibleItems);
 app.get('/prices', (req: { ids: string[] }) => priceAll(req.ids));

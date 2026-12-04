@@ -1,5 +1,5 @@
 // react pack matchers (syntactic; hooks recognised by name).
-import ts from 'typescript';
+import ts from '../../vendor/ts.mjs';
 import { fnName } from './supabase.mjs';
 import { collectRefs } from '../ast.mjs';
 

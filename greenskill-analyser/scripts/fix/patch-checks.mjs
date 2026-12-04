@@ -1,5 +1,5 @@
 // Structural checks on a candidate patch (applied to the worktree, not yet committed).
-import ts from 'typescript';
+import ts from '../vendor/ts.mjs';
 import { readFileSync, existsSync } from 'node:fs';
 import { join } from 'node:path';
 import { builtinModules } from 'node:module';

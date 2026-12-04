@@ -1,5 +1,5 @@
 // supabase pack matchers. Client identification is syntactic: createClient() results, imports/identifiers named *supabase*.
-import ts from 'typescript';
+import ts from '../../vendor/ts.mjs';
 import { loopOf, loopBoundNames, collectRefs, assignedNames } from '../ast.mjs';
 
 const CREATE = new Set(['createClient', 'createBrowserClient', 'createServerClient', 'createClientComponentClient', 'createServerComponentClient', 'createRouteHandlerClient']);

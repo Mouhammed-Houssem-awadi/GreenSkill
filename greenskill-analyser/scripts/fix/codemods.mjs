@@ -1,5 +1,5 @@
 // Deterministic codemods (TypeScript-compiler based, minimal text edits). Return { file, newText, description } or { refused }.
-import ts from 'typescript';
+import ts from '../vendor/ts.mjs';
 import { readFileSync, existsSync } from 'node:fs';
 import { join, dirname, resolve } from 'node:path';
 import { loopOf } from '../scan/ast.mjs';

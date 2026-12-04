@@ -1,5 +1,5 @@
 // hotness = frequency x unit_cost x confidence(1-5 scale). Defaults documented in references/triage.md.
-import ts from 'typescript';
+import ts from '../vendor/ts.mjs';
 import { readFileSync } from 'node:fs';
 import { resolve, join } from 'node:path';
 import { buildGraph, classify, parseFile } from './entrypoints.mjs';
@@ -46,41 +46,52 @@ function nodeAt(sf, line, col) {
   ts.forEachChild(sf, visit);
   return best;
 }
-/** Names whose size is driven by input: parameters of enclosing functions, request objects, values produced by await. */
+/**
+ * Names whose size is plausibly large because it comes from input.
+ *  strong: request objects (req/request/ctx/event), values produced by `await`, and anything derived from them (`const { items } = req`).
+ *  weak:   plain function parameters (a helper's argument can just as well be a 6-element config list).
+ * Only strong evidence lets an algorithmic rule reach FIX; weak evidence stays MEASURE-FIRST.
+ */
 function inputNames(node) {
-  const names = new Set(['req', 'request', 'ctx', 'event']);
-  for (let p = node.parent; p; p = p.parent) {
-    if (!ts.isFunctionLike(p)) continue;
-    for (const prm of p.parameters) bindingNames(prm.name, names);
-    const visit = (x) => {
-      if (ts.isVariableDeclaration(x) && x.initializer) {
-        let i = x.initializer; while (ts.isParenthesizedExpression(i) || ts.isAsExpression(i) || ts.isNonNullExpression(i)) i = i.expression;
-        if (ts.isAwaitExpression(i) || (ts.isCallExpression(i) && ts.isPropertyAccessExpression(i.expression) && i.expression.name.text === 'then')) bindingNames(x.name, names);
-      }
-      if (x === p || !ts.isFunctionLike(x)) ts.forEachChild(x, visit);
-    };
+  const strong = new Set(['req', 'request', 'ctx', 'event']), weak = new Set();
+  const fns = []; for (let p = node.parent; p; p = p.parent) if (ts.isFunctionLike(p)) fns.push(p);
+  for (const p of fns) for (const prm of p.parameters) bindingNames(prm.name, weak);
+  for (const p of fns) {
+    const decls = [];
+    const visit = (x) => { if (ts.isVariableDeclaration(x) && x.initializer) decls.push(x); if (x === p || !ts.isFunctionLike(x)) ts.forEachChild(x, visit); };
     if (p.body) visit(p.body);
+    for (let changed = true; changed;) { // fixpoint: derivations of derivations
+      changed = false;
+      for (const x of decls) {
+        let i = x.initializer; while (ts.isParenthesizedExpression(i) || ts.isAsExpression(i) || ts.isNonNullExpression(i)) i = i.expression;
+        const awaited = ts.isAwaitExpression(i) || (ts.isCallExpression(i) && ts.isPropertyAccessExpression(i.expression) && i.expression.name.text === 'then');
+        const refs = collectRefs(i);
+        const fromStrong = refs.size > 0 && [...refs].every((r) => strong.has(r));
+        if (awaited || fromStrong) { const before = strong.size; bindingNames(x.name, strong); if (strong.size !== before) changed = true; }
+      }
+    }
   }
-  return names;
+  return { strong, weak };
 }
-const derived = (expr, names) => { const r = collectRefs(expr); return r.size > 0 && [...r].every((n) => names.has(n)) ; };
-/** Static evidence that n is large: the iterated collection (and, for GS-001, the searched array) derive from input. */
+/** Static evidence that n is large (strong), or merely that it is input-shaped (weak). */
 function sizeEvidence(rule, node) {
   if (!['GS-001', 'GS-002', 'GS-005'].includes(rule)) return { needed: false };
   const loop = loopOf(node); if (!loop) return { needed: true, ok: false, why: 'no loop found' };
-  const names = inputNames(node);
+  const { strong, weak } = inputNames(node);
   let src = null;
   if (loop.kind === 'callback') src = loop.call.expression.expression;
   else if (loop.node.expression && (ts.isForOfStatement(loop.node) || ts.isForInStatement(loop.node))) src = loop.node.expression;
-  else if (loop.node.expression || loop.node.condition) { const c = loop.node.expression ?? loop.node.condition; src = c; }
-  const loopOk = !!src && [...collectRefs(src)].some((n) => names.has(n));
+  else if (loop.node.expression || loop.node.condition) src = loop.node.expression ?? loop.node.condition;
+  const refs = src ? collectRefs(src) : new Set();
+  const loopStrong = [...refs].some((n) => strong.has(n)), loopWeak = [...refs].some((n) => weak.has(n));
   let recvOk = true;
   if (rule === 'GS-001') {
     let c = node; while (c && !(ts.isCallExpression(c) && ts.isPropertyAccessExpression(c.expression) && /^(includes|indexOf)$/.test(c.expression.name.text))) c = c.parent;
-    recvOk = !!c && [...collectRefs(c.expression.expression)].every((n) => names.has(n));
+    recvOk = !!c && [...collectRefs(c.expression.expression)].every((n) => strong.has(n) || weak.has(n));
   }
-  const ok = loopOk && recvOk;
-  return { needed: true, ok, why: ok ? 'iterated collection derives from input (param/await/request)' : `collection size not derivable statically (${!loopOk ? 'loop source' : 'searched array'} is not input-derived)` };
+  const ok = loopStrong && recvOk;
+  const why = ok ? 'iterated collection derives from request/await data' : !recvOk ? 'searched array is not input-derived (config, hook or constant)' : loopWeak ? 'iterated collection is only a function parameter: its size is unknown (could be a short config list)' : 'iterated collection is not input-derived (config, hook or constant)';
+  return { needed: true, ok, why: ok ? why : `collection size not derivable statically (${why})` };
 }
 const level = (s) => (s >= THRESHOLDS.FIX ? 'FIX' : s >= THRESHOLDS.MEASURE_FIRST ? 'MEASURE-FIRST' : 'SKIP');
 

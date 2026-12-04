@@ -1,5 +1,5 @@
 // Scenario-hits-changed-code verification: inject a probe before the statement containing each changed line (in a COPY, not the timed run).
-import ts from 'typescript';
+import ts from '../vendor/ts.mjs';
 import { readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { spawnSync } from 'node:child_process';

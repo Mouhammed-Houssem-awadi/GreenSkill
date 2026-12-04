@@ -1,5 +1,5 @@
 export function List({ items, hidden }: { items: { id: string }[]; hidden: string[] }) {
-  // @expect FIX
+  // @expect MEASURE-FIRST
   const visible = items.filter((i) => !hidden.includes(i.id));
   return <ul>{visible.map((i) => <li key={i.id}>{i.id}</li>)}</ul>;
 }

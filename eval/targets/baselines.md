@@ -40,3 +40,10 @@ Node 22.22.1 (a transitive dependency declares `^22.22.2`: EBADENGINE warning on
 | `npm run typecheck:server` | ok |
 | `npm test` (sandboxed: no network, loopback up) | 192/192 passed, 24 files |
 | `npm run build` | ok; single 652 kB JS chunk (190 kB gzip), Vite warns about >500 kB |
+
+## Live skill runs (Phase 10, interactive `claude -p /greenskill-analyser`, transcript ledger = approximate)
+| target | files | findings | FIX | fixes committed | tokens | cost |
+|---|---|---|---|---|---|---|
+| quantite-qualite 66a5da67 | 54 | 2 (GS-001) | 0 | 0 | ~491k | $0.58 |
+| atomic-crm 3db4d5be `src/` | 387 | 26 | 0 | 0 | ~0.9M | $1.02 |
+| alfa-leetcode-api 78332114 `src/` | 45 | 0 (scanner only) | 0 | 0 | - | - |

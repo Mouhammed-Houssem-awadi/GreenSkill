@@ -12,4 +12,10 @@ app.get('/orders', async (req, res) => {
   res.json(await enrich(rows));
 });
 
+// @expect FIX
+app.post('/filter', (req, res) => {
+  const { items, hidden } = req.body;
+  res.json(items.filter((i: { id: string }) => !hidden.includes(i.id)));
+});
+
 app.listen(3000);

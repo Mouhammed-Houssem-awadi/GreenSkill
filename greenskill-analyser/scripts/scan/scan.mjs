@@ -1,5 +1,5 @@
 // Scanner core: parse with the TypeScript compiler API (allowJs), run matchers, emit findings.
-import ts from 'typescript';
+import ts from '../vendor/ts.mjs';
 import { readFileSync, existsSync } from 'node:fs';
 import { dirname, join, relative, extname } from 'node:path';
 import { walk, DEFAULT_EXCLUDE } from './walk.mjs';

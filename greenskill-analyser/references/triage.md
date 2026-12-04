@@ -43,10 +43,12 @@ Per-rule base, refined where the node tells more (`hotness.mjs`, table `UNIT`):
 
 1. Reachability `unknown` never yields `FIX` -> `MEASURE-FIRST`.
 2. **Size evidence** for algorithmic rules (GS-001, GS-002, GS-005): these only pay off above a threshold (GS-001 n>=1000,
-   GS-002/005 n>=100, see `eval/rule-admission/status.json`). `FIX` requires static evidence that the iterated collection
-   (and for GS-001 also the searched array) derives from input: a function parameter, a request object, or a value from
-   `await`. A collection from a hook, config or constant is of unknown size -> `MEASURE-FIRST` (measure with the scenario
-   before touching it).
+   GS-002/005 n>=100, see `eval/rule-admission/status.json`). `FIX` requires **strong** evidence that the iterated collection
+   is large: it derives from a request object (`req`/`request`/`ctx`/`event`, including `const { items } = req.body`) or from
+   an `await` result. A plain **function parameter is only weak evidence** (a helper's argument can be a 6-element config
+   list: on atomic-crm three GS-002 findings over deal stages / search columns would have been `FIX` on parameters alone),
+   and a collection from a hook, config or constant has none. Weak or no evidence -> `MEASURE-FIRST` (measure with a
+   realistic scenario before touching it). For GS-001 the searched array may be any input-shaped value.
 3. A loop with `break`/`return` (GS-003) -> `MEASURE-FIRST`: parallelizing changes which calls run.
 4. Rules without an admission benchmark (`admission: pending`, `fix_class: report-only`) get verdict `REPORT`
    (never auto-fixed) instead of `FIX`/`MEASURE-FIRST`. A would-be `SKIP` stays `SKIP`.

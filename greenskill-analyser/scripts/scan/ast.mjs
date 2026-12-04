@@ -1,5 +1,5 @@
 // Shared AST helpers: loop/hot-context analysis, reference collection, fingerprinting.
-import ts from 'typescript';
+import ts from '../vendor/ts.mjs';
 import { createHash } from 'node:crypto';
 
 const K = ts.SyntaxKind;

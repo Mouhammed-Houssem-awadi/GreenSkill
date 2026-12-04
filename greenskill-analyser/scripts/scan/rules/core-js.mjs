@@ -1,5 +1,5 @@
 // core-js pack matchers. Admission status recorded in eval/rule-admission/status.json.
-import ts from 'typescript';
+import ts from '../../vendor/ts.mjs';
 import { loopOf, loopBoundNames, collectRefs, assignedNames, carriedNames, bindingNames } from '../ast.mjs';
 
 const STRINGISH = /(str|string|text|name|url|uri|path|msg|message|content|line|html|query|title|label|key|id)$/i;

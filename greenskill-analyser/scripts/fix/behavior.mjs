@@ -1,5 +1,5 @@
 // Behavior check: changed lines covered by tests (lcov) or, failing that, a differential run (same inputs, before vs after).
-import ts from 'typescript';
+import ts from '../vendor/ts.mjs';
 import { readFileSync, existsSync, mkdtempSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, dirname, resolve } from 'node:path';

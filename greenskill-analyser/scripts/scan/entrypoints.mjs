@@ -1,5 +1,5 @@
 // Entry-point detection and a lightweight import graph (v0: intra-file + import graph + framework conventions).
-import ts from 'typescript';
+import ts from '../vendor/ts.mjs';
 import { readFileSync, existsSync, statSync } from 'node:fs';
 import { dirname, join, resolve, relative } from 'node:path';
 import { walk, DEFAULT_EXCLUDE } from './walk.mjs';
