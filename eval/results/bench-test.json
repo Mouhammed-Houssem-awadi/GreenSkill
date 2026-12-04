@@ -1,0 +1,119 @@
+{
+  "overall": {
+    "set": "test",
+    "rules": 7,
+    "planted": 30,
+    "tp": 29,
+    "fn": 1,
+    "decoy_flags": 0,
+    "unlabelled": 0,
+    "recall": 0.967,
+    "precision": 1,
+    "pass": {
+      "recall": true,
+      "precision": true,
+      "decoy_flags_zero": true
+    },
+    "triage": {
+      "cases": 0,
+      "ok": 0
+    }
+  },
+  "per_rule": {
+    "GS-001": {
+      "planted": 6,
+      "decoys": 6,
+      "tp": 6,
+      "fn": 0,
+      "decoy_flags": 0,
+      "unlabelled_findings": 0,
+      "recall": 1,
+      "precision": 1,
+      "missed": [],
+      "decoy_flagged": [],
+      "unlabelled": []
+    },
+    "GS-002": {
+      "planted": 6,
+      "decoys": 6,
+      "tp": 6,
+      "fn": 0,
+      "decoy_flags": 0,
+      "unlabelled_findings": 0,
+      "recall": 1,
+      "precision": 1,
+      "missed": [],
+      "decoy_flagged": [],
+      "unlabelled": []
+    },
+    "GS-003": {
+      "planted": 5,
+      "decoys": 6,
+      "tp": 5,
+      "fn": 0,
+      "decoy_flags": 0,
+      "unlabelled_findings": 0,
+      "recall": 1,
+      "precision": 1,
+      "missed": [],
+      "decoy_flagged": [],
+      "unlabelled": []
+    },
+    "GS-005": {
+      "planted": 4,
+      "decoys": 4,
+      "tp": 3,
+      "fn": 1,
+      "decoy_flags": 0,
+      "unlabelled_findings": 0,
+      "recall": 0.75,
+      "precision": 1,
+      "missed": [
+        "GS-005.js:9"
+      ],
+      "decoy_flagged": [],
+      "unlabelled": []
+    },
+    "GS-010": {
+      "planted": 3,
+      "decoys": 4,
+      "tp": 3,
+      "fn": 0,
+      "decoy_flags": 0,
+      "unlabelled_findings": 0,
+      "recall": 1,
+      "precision": 1,
+      "missed": [],
+      "decoy_flagged": [],
+      "unlabelled": []
+    },
+    "GS-011": {
+      "planted": 3,
+      "decoys": 4,
+      "tp": 3,
+      "fn": 0,
+      "decoy_flags": 0,
+      "unlabelled_findings": 0,
+      "recall": 1,
+      "precision": 1,
+      "missed": [],
+      "decoy_flagged": [],
+      "unlabelled": []
+    },
+    "GS-012": {
+      "planted": 3,
+      "decoys": 3,
+      "tp": 3,
+      "fn": 0,
+      "decoy_flags": 0,
+      "unlabelled_findings": 0,
+      "recall": 1,
+      "precision": 1,
+      "missed": [],
+      "decoy_flagged": [],
+      "unlabelled": []
+    }
+  },
+  "triage": [],
+  "generated_by": "eval/benchmark/score.mjs"
+}

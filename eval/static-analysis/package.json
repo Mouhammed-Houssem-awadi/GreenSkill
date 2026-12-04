@@ -1,0 +1,1 @@
+{"name":"gs-eval-static-analysis","private":true,"type":"module","description":"Condition 4 tooling: Creedengo ESLint plugin (GPL-3.0) used only as an external evaluation tool, never bundled into the skill.","devDependencies":{"@creedengo/eslint-plugin":"^3.2.0","eslint":"^9.39.5","typescript-eslint":"^8.74.0"}}

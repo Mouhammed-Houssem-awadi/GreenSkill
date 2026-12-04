@@ -1,0 +1,209 @@
+{
+ "runs": [
+  {
+   "condition": "4",
+   "run": "atomic-crm",
+   "tokens_total": 0,
+   "tokens_fresh": 0,
+   "cost_usd": 0,
+   "turns": null,
+   "source": "no model calls",
+   "findings": {
+    "static:atomic-crm/src": 1,
+    "no-import-all-from-library": 1
+   },
+   "fixes_committed": 0,
+   "fixes_reverted": 0,
+   "gains": []
+  },
+  {
+   "condition": "4",
+   "run": "collabnote",
+   "tokens_total": 0,
+   "tokens_fresh": 0,
+   "cost_usd": 0,
+   "turns": null,
+   "source": "no model calls",
+   "findings": {
+    "static:backend/src": 0
+   },
+   "fixes_committed": 0,
+   "fixes_reverted": 0,
+   "gains": []
+  },
+  {
+   "condition": "4",
+   "run": "demo",
+   "tokens_total": 0,
+   "tokens_fresh": 0,
+   "cost_usd": 0,
+   "turns": null,
+   "source": "no model calls",
+   "findings": {
+    "static:demo-target/src": 0
+   },
+   "fixes_committed": 0,
+   "fixes_reverted": 0,
+   "gains": []
+  },
+  {
+   "condition": "4",
+   "run": "quantite-qualite",
+   "tokens_total": 0,
+   "tokens_fresh": 0,
+   "cost_usd": 0,
+   "turns": null,
+   "source": "no model calls",
+   "findings": {
+    "static:targets/quantite-qualite": 0
+   },
+   "fixes_committed": 0,
+   "fixes_reverted": 0,
+   "gains": []
+  },
+  {
+   "condition": "5",
+   "run": "live-atomic-crm",
+   "tokens_total": 1276902,
+   "tokens_fresh": 83345,
+   "cost_usd": 1.0204914,
+   "turns": 30,
+   "source": "claude -p json (whole run)",
+   "findings": {
+    "SKIP": 19,
+    "REPORT": 7
+   },
+   "fixes_committed": 0,
+   "fixes_reverted": 0,
+   "gains": []
+  },
+  {
+   "condition": "5",
+   "run": "live-collabnote",
+   "tokens_total": 1659573,
+   "tokens_fresh": 84843,
+   "cost_usd": 1.2327139999999999,
+   "turns": 45,
+   "source": "claude -p json (whole run)",
+   "findings": {
+    "FIX": 1
+   },
+   "fixes_committed": 1,
+   "fixes_reverted": 0,
+   "gains": [
+    {
+     "verdict": "gain",
+     "delta_pct": -73.1,
+     "proxy": true
+    }
+   ]
+  },
+  {
+   "condition": "5",
+   "run": "live-demo",
+   "tokens_total": 986233,
+   "tokens_fresh": 45867,
+   "cost_usd": 0.6542771999999999,
+   "turns": 36,
+   "source": "claude -p json (whole run)",
+   "findings": {
+    "FIX": 2
+   },
+   "fixes_committed": 2,
+   "fixes_reverted": 0,
+   "gains": [
+    {
+     "verdict": "gain",
+     "delta_pct": -76.5,
+     "proxy": true
+    },
+    {
+     "verdict": "gain",
+     "delta_pct": -97.9,
+     "proxy": false
+    }
+   ]
+  },
+  {
+   "condition": "5",
+   "run": "live-quantite-qualite",
+   "tokens_total": 731614,
+   "tokens_fresh": 46444,
+   "cost_usd": 0.575526,
+   "turns": 25,
+   "source": "claude -p json (whole run)",
+   "findings": null,
+   "fixes_committed": 0,
+   "fixes_reverted": 0,
+   "gains": []
+  },
+  {
+   "condition": "5",
+   "run": "phase8-demo",
+   "tokens_total": 715760,
+   "tokens_fresh": 128956,
+   "cost_usd": 0.6137,
+   "turns": null,
+   "source": "headless-usage",
+   "findings": {
+    "FIX": 2
+   },
+   "fixes_committed": 2,
+   "fixes_reverted": 0,
+   "gains": [
+    {
+     "verdict": "gain",
+     "delta_pct": -78.5,
+     "proxy": true
+    },
+    {
+     "verdict": "gain",
+     "delta_pct": -96.9,
+     "proxy": false
+    }
+   ]
+  }
+ ],
+ "bench": {
+  "dev": {
+   "set": "dev",
+   "rules": 7,
+   "planted": 31,
+   "tp": 31,
+   "fn": 0,
+   "decoy_flags": 0,
+   "unlabelled": 0,
+   "recall": 1,
+   "precision": 1,
+   "pass": {
+    "recall": true,
+    "precision": true,
+    "decoy_flags_zero": true
+   },
+   "triage": {
+    "cases": 12,
+    "ok": 12
+   }
+  },
+  "test": {
+   "set": "test",
+   "rules": 7,
+   "planted": 30,
+   "tp": 29,
+   "fn": 1,
+   "decoy_flags": 0,
+   "unlabelled": 0,
+   "recall": 0.967,
+   "precision": 1,
+   "pass": {
+    "recall": true,
+    "precision": true,
+    "decoy_flags_zero": true
+   },
+   "triage": {
+    "cases": 0,
+    "ok": 0
+   }
+  }
+ }
+}

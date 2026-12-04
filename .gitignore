@@ -3,3 +3,4 @@ eval/runs/
 eval/targets/*/
 *.skill
 dist/
+eval/static-analysis/node_modules/
