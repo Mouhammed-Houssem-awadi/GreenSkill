@@ -111,7 +111,7 @@ idempotent reruns, suppressions (`// greenskill-ignore GS-xxx: reason`) and SARI
 - **unit_cost**: 5 network/DB call, 4 file I/O or sync CPU block, 3 allocation-heavy, 2 O(n) extra pass, 1 trivial.
 - **confidence**: 1.0 type-confirmed, 0.7 syntactic only, 0.4 regex fallback.
 
-Defaults: `FIX` ≥ 30, `MEASURE-FIRST` 12–29, `SKIP` < 12; thresholds are calibrated on `benchmark/dev` and re-checked on real repos.
+Defaults: `FIX` ≥ 40, `MEASURE-FIRST` 20–39, `SKIP` < 20, with confidence mapped ×5 onto the 1–5 scale (5 / 3.5 / 2); the earlier 30/12 defaults were unreachable or classified cold network calls as FIX (see `references/triage.md`). Thresholds are calibrated on `benchmark/dev` and re-checked on real repos. Algorithmic rules also need static size evidence to reach `FIX`.
 **v0 scope**: intra-file analysis + import graph + framework-convention entry points (Express route registration,
 Next file-based routes/handlers, React components). No claims about DI containers (Nest) or dynamic dispatch;
 unknown reachability → `MEASURE-FIRST`, never `FIX`.

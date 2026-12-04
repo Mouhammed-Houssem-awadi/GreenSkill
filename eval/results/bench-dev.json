@@ -13,6 +13,10 @@
       "recall": true,
       "precision": true,
       "decoy_flags_zero": true
+    },
+    "triage": {
+      "cases": 9,
+      "ok": 9
     }
   },
   "per_rule": {
@@ -108,5 +112,107 @@
       "unlabelled": []
     }
   },
+  "triage": [
+    {
+      "file": "triage/lib/orphan.ts",
+      "verdict": "MEASURE-FIRST",
+      "start": 4,
+      "end": 8,
+      "findings": 1,
+      "got": [
+        "GS-003:MEASURE-FIRST(52.5)"
+      ],
+      "ok": true
+    },
+    {
+      "file": "triage/scripts/backfill.ts",
+      "verdict": "SKIP",
+      "start": 4,
+      "end": 6,
+      "findings": 1,
+      "got": [
+        "GS-003:SKIP(17.5)"
+      ],
+      "ok": true
+    },
+    {
+      "file": "triage/server/app.ts",
+      "verdict": "FIX",
+      "start": 8,
+      "end": 13,
+      "findings": 2,
+      "got": [
+        "GS-003:FIX(87.5)",
+        "GS-011:FIX(87.5)"
+      ],
+      "ok": true
+    },
+    {
+      "file": "triage/src/init.ts",
+      "verdict": "MEASURE-FIRST",
+      "start": 5,
+      "end": 5,
+      "findings": 1,
+      "got": [
+        "GS-003:MEASURE-FIRST(35)"
+      ],
+      "ok": true
+    },
+    {
+      "file": "triage/server/services/enrich.ts",
+      "verdict": "FIX",
+      "start": 4,
+      "end": 8,
+      "findings": 1,
+      "got": [
+        "GS-003:FIX(70)"
+      ],
+      "ok": true
+    },
+    {
+      "file": "triage/src/components/List.tsx",
+      "verdict": "FIX",
+      "start": 3,
+      "end": 5,
+      "findings": 1,
+      "got": [
+        "GS-001:FIX(52.5)"
+      ],
+      "ok": true
+    },
+    {
+      "file": "triage/src/components/List.tsx",
+      "verdict": "MEASURE-FIRST",
+      "start": 10,
+      "end": 13,
+      "findings": 1,
+      "got": [
+        "GS-001:MEASURE-FIRST(52.5)"
+      ],
+      "ok": true
+    },
+    {
+      "file": "triage/src/components/Panel.tsx",
+      "verdict": "REPORT",
+      "start": 4,
+      "end": 6,
+      "findings": 1,
+      "got": [
+        "GS-017:REPORT(31.5)"
+      ],
+      "ok": true
+    },
+    {
+      "file": "triage/app/api/users/route.ts",
+      "verdict": "FIX",
+      "start": 4,
+      "end": 9,
+      "findings": 1,
+      "got": [
+        "GS-003:FIX(87.5)"
+      ],
+      "ok": true
+    }
+  ],
   "generated_by": "eval/benchmark/score.mjs"
 }
