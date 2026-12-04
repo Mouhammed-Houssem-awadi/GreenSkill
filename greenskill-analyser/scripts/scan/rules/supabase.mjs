@@ -13,6 +13,8 @@ export function supabaseNames(sf) {
       let i = n.initializer; while (ts.isAwaitExpression(i) || ts.isParenthesizedExpression(i) || ts.isNonNullExpression(i) || ts.isAsExpression(i)) i = i.expression;
       if (ts.isCallExpression(i) && ts.isIdentifier(i.expression) && CREATE.has(i.expression.text)) names.add(n.name.text);
     }
+    // clients passed around as typed parameters/properties: `client: SupabaseClient`
+    if ((ts.isParameter(n) || ts.isVariableDeclaration(n) || ts.isPropertyDeclaration(n) || ts.isPropertySignature(n)) && n.type && /\bSupabaseClient\b/.test(n.type.getText(sf)) && n.name && ts.isIdentifier(n.name)) names.add(n.name.text);
     if (ts.isImportDeclaration(n) && ts.isStringLiteral(n.moduleSpecifier) && /supabase/i.test(n.moduleSpecifier.text) && !n.moduleSpecifier.text.startsWith('@supabase/') && n.importClause) {
       const c = n.importClause;
       if (c.name && /supabase|^sb$/i.test(c.name.text)) names.add(c.name.text);
@@ -28,7 +30,7 @@ export function supabaseNames(sf) {
 export function isClient(e, names) {
   while (ts.isParenthesizedExpression(e) || ts.isNonNullExpression(e) || ts.isAsExpression(e) || ts.isAwaitExpression(e)) e = e.expression;
   if (ts.isIdentifier(e)) return names.has(e.text) || /supabase/i.test(e.text);
-  if (ts.isPropertyAccessExpression(e)) return /supabase/i.test(e.name.text);
+  if (ts.isPropertyAccessExpression(e)) return /supabase/i.test(e.name.text) || (e.expression.kind === ts.SyntaxKind.ThisKeyword && names.has(e.name.text));
   if (ts.isCallExpression(e) && ts.isIdentifier(e.expression)) return /^use.*supabase.*$/i.test(e.expression.text) || /^get.*supabase.*$/i.test(e.expression.text);
   return false;
 }

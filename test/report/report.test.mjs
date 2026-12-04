@@ -1,4 +1,5 @@
 import { describe, it, expect } from 'vitest';
+import { resolve } from 'node:path';
 import { mkdtempSync, writeFileSync, mkdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { tmpdir } from 'node:os';
@@ -71,5 +72,21 @@ describe('transcript fallback', () => {
     expect(t.source).toBe('transcript'); expect(t.approximate).toBe(true);
     const by = Object.fromEntries(t.phases.map((p) => [p.phase, p.usage.output_tokens]));
     expect(by).toEqual({ scan: 5, triage: 16, report: 11 });
+  });
+});
+
+describe('CLI entry through a symlinked skill folder (regression from the first live /greenskill-analyser run)', () => {
+  it('report.mjs runs via a symlink and reads report.lang / executions_per_day from the project .greenskill.json', async () => {
+    const { symlinkSync, readFileSync } = await import('node:fs');
+    const { execFileSync, spawnSync } = await import('node:child_process');
+    const proj = mkdtempSync(join(process.env.TMPDIR ?? tmpdir(), 'gs-sym-'));
+    execFileSync('git', ['init', '-q', '-b', 'main'], { cwd: proj });
+    writeFileSync(join(proj, '.greenskill.json'), JSON.stringify({ report: { lang: 'en', executions_per_day: { low: 10, mid: 1000, high: 100000 } } }));
+    const rdir = join(proj, '.greenskill', 'runs', 'r1'); mkdirSync(rdir, { recursive: true });
+    writeFileSync(join(rdir, 'findings.triaged.json'), JSON.stringify({ root: proj, findings: [] }));
+    const link = join(proj, 'skill-link'); symlinkSync(resolve(import.meta.dirname, '..', '..', 'greenskill-analyser'), link);
+    const r = spawnSync('node', [join(link, 'scripts/report/report.mjs'), '--run', rdir], { encoding: 'utf8' });
+    expect(r.stdout).toMatch(/wrote .*report\.md/);
+    expect(readFileSync(join(rdir, 'report.md'), 'utf8')).toMatch(/^# greenskill-analyser report/);
   });
 });

@@ -3,6 +3,7 @@
 //   worktree -> baseline gates (unpatched) -> patch (codemod | template-guided edits/diff) -> structural checks
 //   -> gates again (new failures only) -> behavior check (coverage | differential) -> commit `fix(GS-xxx): ...` on green/<rule> | revert.
 // A failing patch is reverted, never adjusted until green.
+import { isMain } from '../is-main.mjs';
 import { readFileSync, writeFileSync, existsSync, mkdirSync } from 'node:fs';
 import { join, resolve, dirname } from 'node:path';
 import { createWorktree, removeWorktree, detectGates } from './worktree.mjs';
@@ -91,7 +92,7 @@ export async function runFix({ repo, finding, edits, patch, config = {}, differe
 }
 
 // CLI
-if (import.meta.url === `file://${process.argv[1]}`) {
+if (isMain(import.meta.url)) {
   const a = process.argv.slice(2); const opt = (n) => { const i = a.indexOf(n); return i >= 0 ? a[i + 1] : null; };
   const doc = JSON.parse(readFileSync(opt('--findings'), 'utf8'));
   const finding = doc.findings.find((f) => f.fingerprint === opt('--fingerprint'));

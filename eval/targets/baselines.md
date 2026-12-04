@@ -29,3 +29,14 @@ Known baseline failures in the sandboxed full run (never blame on a patch; compa
   "Cannot verify that chromium request interception is active after 5s" — timing/load-dependent under the full parallel run.
 - `.claude/hooks/test/circuit-breaker.test.mjs` ×1 (main session never throttled): not diagnosed.
 Gate policy for this target: compare the failing-test set before/after a patch; treat only new failures as regressions.
+
+## QuantiteQualite @ 66a5da671d95e13ae7ce9f4b8003366b88758553 (clone of AzizMejbri/QuantiteQualite, main; push URL disabled locally)
+No LICENSE file in the repo (the team's own national-subject code: evaluation target B, not redistributed).
+Node 22.22.1 (a transitive dependency declares `^22.22.2`: EBADENGINE warning only).
+| gate | result |
+|---|---|
+| `npm ci --ignore-scripts` | ok |
+| `npm run typecheck` | ok |
+| `npm run typecheck:server` | ok |
+| `npm test` (sandboxed: no network, loopback up) | 192/192 passed, 24 files |
+| `npm run build` | ok; single 652 kB JS chunk (190 kB gzip), Vite warns about >500 kB |

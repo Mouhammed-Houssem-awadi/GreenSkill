@@ -4,6 +4,7 @@
 //  - metrics: wall (or marked region), cpu, peak heap (sampled), event-loop lag, call counts, custom counters.
 //  - noise rule: gain claimed only if before/after min-max ranges do not overlap.
 //  - scenario-hits-changed-code verification via probes (a separate untimed run); void if the probe never fires.
+import { isMain } from '../is-main.mjs';
 import { mkdtempSync, readFileSync, writeFileSync, cpSync, rmSync, existsSync, mkdirSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, resolve, dirname } from 'node:path';
@@ -83,7 +84,7 @@ export async function measure(o) {
   return res;
 }
 
-if (import.meta.url === `file://${process.argv[1]}`) {
+if (isMain(import.meta.url)) {
   const a = process.argv.slice(2); const opt = (n, d = null) => { const i = a.indexOf(n); return i >= 0 ? a[i + 1] : d; };
   let [beforeDir, afterDir, cleanup] = [opt('--before'), opt('--after'), []];
   if (opt('--repo')) { // measure two commits of a repo in detached worktrees

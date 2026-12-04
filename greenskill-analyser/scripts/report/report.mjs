@@ -2,9 +2,12 @@
 // report.mjs --run <run-dir> [--lang fr|en]
 // Reads (all produced by scripts, nothing typed by hand): findings.triaged.json, fix/<fp>.json, measure/<fp>.json, tokens.json, config.json.
 // Writes report.md + report.json.
+import { isMain } from '../is-main.mjs';
 import { readFileSync, writeFileSync, existsSync, readdirSync } from 'node:fs';
 import { join, dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { loadConfig } from '../config.mjs';
+import { spawnSync } from 'node:child_process';
 import { totalsOf, sensitivity, whPerExecution, analysisWh, DEFAULT_ASSUMPTIONS } from './ledger.mjs';
 
 const ASSETS = join(dirname(fileURLToPath(import.meta.url)), '..', '..', 'assets');
@@ -39,9 +42,18 @@ const T = {
   },
 };
 
+/** Report config: run/config.json (eval driver copy) wins; otherwise the project's .greenskill.json (git top level above the run dir). */
+export function readCfg(run) {
+  if (existsSync(join(run, 'config.json'))) return rd(join(run, 'config.json'));
+  const top = spawnSync('git', ['rev-parse', '--show-toplevel'], { cwd: run, encoding: 'utf8' });
+  const { config, errors } = loadConfig(top.status === 0 ? top.stdout.trim() : run);
+  if (errors.length) console.error('.greenskill.json problems (report uses defaults for bad keys):\n- ' + errors.join('\n- '));
+  return config;
+}
+
 export function buildReport(run, { lang = 'fr' } = {}) {
   const t = T[lang] ?? T.fr;
-  const cfg = existsSync(join(run, 'config.json')) ? rd(join(run, 'config.json')) : {};
+  const cfg = readCfg(run);
   const doc = existsSync(join(run, 'findings.triaged.json')) ? rd(join(run, 'findings.triaged.json')) : { findings: [], root: '?' };
   const fixes = Object.fromEntries(dir(join(run, 'fix')));
   const meas = Object.fromEntries(dir(join(run, 'measure')));
@@ -137,10 +149,10 @@ export function buildReport(run, { lang = 'fr' } = {}) {
   return { md: tpl.replace(/\{\{(\w+)\}\}/g, (_, k) => vars[k] ?? ''), json: out };
 }
 
-if (import.meta.url === `file://${process.argv[1]}`) {
+if (isMain(import.meta.url)) {
   const a = process.argv.slice(2); const opt = (n, d = null) => { const i = a.indexOf(n); return i >= 0 ? a[i + 1] : d; };
   const run = resolve(opt('--run'));
-  const cfg = existsSync(join(run, 'config.json')) ? rd(join(run, 'config.json')) : {};
+  const cfg = readCfg(run);
   const { md, json } = buildReport(run, { lang: opt('--lang') ?? cfg.report?.lang ?? 'fr' });
   writeFileSync(join(run, 'report.md'), md); writeFileSync(join(run, 'report.json'), JSON.stringify(json, null, 2));
   console.log(`wrote ${join(run, 'report.md')}`);
