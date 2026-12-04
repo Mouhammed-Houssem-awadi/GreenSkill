@@ -1,0 +1,64 @@
+1
+00:00:00,200 --> 00:00:05,627
+Trouve le gaspillage de ressources dans du code JS/TS, le corrige et prouve le gain.
+
+2
+00:00:05,677 --> 00:00:09,800
+Cette démo exécute le vrai pipeline, sans aucun appel de modèle.
+
+3
+00:00:10,250 --> 00:00:16,637
+Étape 1 — Scan : un scanner AST, basé sur le compilateur TypeScript, repère les motifs gaspilleurs.
+
+4
+00:00:16,687 --> 00:00:20,537
+Aucun modèle n'est appelé : deux constats, GS-001 et GS-003.
+
+5
+00:00:20,988 --> 00:00:26,437
+Étape 2 — Triage : un score calculé (fréquence × coût × confiance) décide du verdict.
+
+6
+00:00:26,487 --> 00:00:32,713
+Les deux constats sont atteignables depuis une route : verdict FIX, avec la justification écrite.
+
+7
+00:00:33,163 --> 00:00:39,586
+Étape 3 — Correctif : une branche git par règle ; typecheck et tests d'abord sur le code non modifié.
+
+8
+00:00:39,636 --> 00:00:45,418
+Patch minimal : un Set hissé hors de la boucle, puis un pool de 5 appels au lieu d'un à un.
+
+9
+00:00:45,468 --> 00:00:49,200
+Les tests couvrent les lignes modifiées. Rien n'est poussé.
+
+10
+00:00:49,650 --> 00:00:54,028
+Étape 4 — Mesure : même scénario avant et après, mesures entrelacées.
+
+11
+00:00:54,078 --> 00:00:58,714
+Un gain n'est revendiqué que si les plages min–max ne se chevauchent pas.
+
+12
+00:00:58,764 --> 00:01:04,875
+GS-003 est un PROXY (client simulé). Pour GS-001, le tas augmente d'environ 8 % : c'est affiché.
+
+13
+00:01:05,325 --> 00:01:09,678
+Étape 5 — Rapport : min, médiane et max pour chaque métrique.
+
+14
+00:01:09,728 --> 00:01:16,175
+Les tokens sont « indisponibles » : aucun modèle n'a tourné, rien n'est estimé en silence.
+
+15
+00:01:16,625 --> 00:01:21,406
+Bilan : deux constats, deux correctifs, deux gains mesurés, dont un proxy.
+
+16
+00:01:21,456 --> 00:01:25,975
+Sur du code réel sans gaspillage, le skill répond « rien à corriger ».
+

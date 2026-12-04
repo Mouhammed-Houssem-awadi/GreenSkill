@@ -17,10 +17,18 @@ Une sortie complète d'exemple est dans `demo/sample-output.txt` (les durées va
 
 ## Vidéo
 
-`demo/video/greenskill-demo.mp4` (≈ 1 min, 1280×720, sous-titres en français, sans voix). C'est un enregistrement d'une **vraie exécution** de la démo, rendu en vidéo de terminal; l'attente des mesures est accélérée. Pour la régénérer (ffmpeg + Pillow requis, aucun crédit) :
+Dans `demo/video/` (≈ 1 min 30, 1280×720, sans voix) : enregistrement d'une **vraie exécution** de la démo, rendu en vidéo de terminal; l'attente des mesures est accélérée.
+
+| Fichier | Contenu |
+|---|---|
+| `greenskill-demo.mp4` | sous-titres français **incrustés** (lisibles partout) |
+| `greenskill-demo.softsubs.mp4` | même vidéo, sous-titres **sélectionnables** FR / EN (lecteur VLC, QuickTime, etc.) |
+| `greenskill-demo.fr.srt`, `greenskill-demo.en.srt` | fichiers de sous-titres seuls (YouTube, montage) |
+
+Les sous-titres sont des phrases courtes synchronisées sur chaque étape (≤ 16 caractères/s). Pour tout régénérer (ffmpeg + Pillow, aucun crédit) :
 
 ```bash
-python3 demo/video/make-video.py            # relance la démo, enregistre, rend l'MP4
+python3 demo/video/make-video.py            # relance la démo, enregistre, rend les MP4 et les .srt
 ```
 
 ## Ce que la démo montre, étape par étape

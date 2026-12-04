@@ -1,0 +1,64 @@
+1
+00:00:00,200 --> 00:00:05,627
+Finds resource waste in JS/TS code, fixes it and proves the gain.
+
+2
+00:00:05,677 --> 00:00:09,800
+This demo runs the real pipeline, with no model calls at all.
+
+3
+00:00:10,250 --> 00:00:16,637
+Step 1 — Scan: an AST scanner built on the TypeScript compiler spots wasteful patterns.
+
+4
+00:00:16,687 --> 00:00:20,537
+No model is called: two findings, GS-001 and GS-003.
+
+5
+00:00:20,988 --> 00:00:26,437
+Step 2 — Triage: a computed score (frequency x cost x confidence) decides the verdict.
+
+6
+00:00:26,487 --> 00:00:32,713
+Both findings are reachable from a request route: verdict FIX, with the rationale written out.
+
+7
+00:00:33,163 --> 00:00:39,586
+Step 3 — Fix: one git branch per rule; typecheck and tests run first on the unmodified code.
+
+8
+00:00:39,636 --> 00:00:45,418
+Minimal patches: a Set hoisted out of the loop, then a pool of 5 calls instead of one at a time.
+
+9
+00:00:45,468 --> 00:00:49,200
+Tests cover the changed lines. Nothing is pushed.
+
+10
+00:00:49,650 --> 00:00:54,028
+Step 4 — Measure: same scenario before and after, interleaved runs.
+
+11
+00:00:54,078 --> 00:00:58,714
+A gain is claimed only if the min–max ranges do not overlap.
+
+12
+00:00:58,764 --> 00:01:04,875
+GS-003 is a PROXY (simulated client). For GS-001 heap use rises about 8%: it is shown, not hidden.
+
+13
+00:01:05,325 --> 00:01:09,678
+Step 5 — Report: min, median and max for every metric.
+
+14
+00:01:09,728 --> 00:01:16,175
+Tokens are 'unavailable': no model ran, and nothing is silently estimated.
+
+15
+00:01:16,625 --> 00:01:21,406
+Summary: two findings, two fixes, two measured gains, one of them a proxy.
+
+16
+00:01:21,456 --> 00:01:25,975
+On real code without waste, the skill answers 'nothing to fix'.
+

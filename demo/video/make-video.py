@@ -50,12 +50,23 @@ def parse(line):
 def wrap(cells):
     return [cells[i:i + COLS] for i in range(0, max(len(cells), 1), COLS)] or [[]]
 
-CAPTIONS = {
- 1: "1 · SCAN — un scanner AST (compilateur TypeScript) repère les motifs gaspilleurs. Aucun modèle n'est appelé.",
- 2: "2 · TRIAGE — score = fréquence × coût unitaire × confiance, avec la justification écrite. Les deux constats sont FIX.",
- 3: "3 · CORRECTIF — garde-fous sur le code non modifié, patch minimal, typecheck + tests, branche green/* : rien n'est poussé.",
- 4: "4 · MESURE — avant/après entrelacés. Un gain n'est revendiqué que si les plages ne se chevauchent pas. GS-003 = PROXY ; le tas de GS-001 monte (+8 %).",
- 5: "5 · RAPPORT — plages min/médiane/max, régression signalée, tokens « indisponibles » : rien n'est estimé en silence.",
+SUBS = {
+ 'intro': [("Trouve le gaspillage de ressources dans du code JS/TS, le corrige et prouve le gain.", "Finds resource waste in JS/TS code, fixes it and proves the gain."),
+           ("Cette démo exécute le vrai pipeline, sans aucun appel de modèle.", "This demo runs the real pipeline, with no model calls at all.")],
+ 1: [("Étape 1 — Scan : un scanner AST, basé sur le compilateur TypeScript, repère les motifs gaspilleurs.", "Step 1 — Scan: an AST scanner built on the TypeScript compiler spots wasteful patterns."),
+     ("Aucun modèle n'est appelé : deux constats, GS-001 et GS-003.", "No model is called: two findings, GS-001 and GS-003.")],
+ 2: [("Étape 2 — Triage : un score calculé (fréquence × coût × confiance) décide du verdict.", "Step 2 — Triage: a computed score (frequency x cost x confidence) decides the verdict."),
+     ("Les deux constats sont atteignables depuis une route : verdict FIX, avec la justification écrite.", "Both findings are reachable from a request route: verdict FIX, with the rationale written out.")],
+ 3: [("Étape 3 — Correctif : une branche git par règle ; typecheck et tests d'abord sur le code non modifié.", "Step 3 — Fix: one git branch per rule; typecheck and tests run first on the unmodified code."),
+     ("Patch minimal : un Set hissé hors de la boucle, puis un pool de 5 appels au lieu d'un à un.", "Minimal patches: a Set hoisted out of the loop, then a pool of 5 calls instead of one at a time."),
+     ("Les tests couvrent les lignes modifiées. Rien n'est poussé.", "Tests cover the changed lines. Nothing is pushed.")],
+ 4: [("Étape 4 — Mesure : même scénario avant et après, mesures entrelacées.", "Step 4 — Measure: same scenario before and after, interleaved runs."),
+     ("Un gain n'est revendiqué que si les plages min–max ne se chevauchent pas.", "A gain is claimed only if the min–max ranges do not overlap."),
+     ("GS-003 est un PROXY (client simulé). Pour GS-001, le tas augmente d'environ 8 % : c'est affiché.", "GS-003 is a PROXY (simulated client). For GS-001 heap use rises about 8%: it is shown, not hidden.")],
+ 5: [("Étape 5 — Rapport : min, médiane et max pour chaque métrique.", "Step 5 — Report: min, median and max for every metric."),
+     ("Les tokens sont « indisponibles » : aucun modèle n'a tourné, rien n'est estimé en silence.", "Tokens are 'unavailable': no model ran, and nothing is silently estimated.")],
+ 'outro': [("Bilan : deux constats, deux correctifs, deux gains mesurés, dont un proxy.", "Summary: two findings, two fixes, two measured gains, one of them a proxy."),
+           ("Sur du code réel sans gaspillage, le skill répond « rien à corriger ».", "On real code without waste, the skill answers 'nothing to fix'.")],
 }
 
 # ---------- 3. build a timeline of (time, action) ----------
@@ -64,10 +75,13 @@ for t, line in raw:
     if '━━' in line: cur = {'lines': [], 'real': t}; steps.append(cur)
     if cur is not None: cur['lines'].append((t, line))
 actions = []  # (time, kind, payload)
+segments = []  # (key, start, end)
 T = 0.0
-actions.append((0.0, 'card', 'intro')); T = 5.0
+need = lambda k: sum(len(fr) for fr, _ in SUBS[k]) / 16 + 0.8
+actions.append((0.0, 'card', 'intro')); T = max(6.5, need('intro')); segments.append(('intro', 0.0, T))
 for n, st in enumerate(steps, 1):
-    actions.append((T, 'clear', CAPTIONS.get(n, '')))
+    seg_start = T
+    actions.append((T, 'clear', ''))
     lines = st['lines']; k = len(lines)
     dt = min(0.16, 7.0 / max(k, 1))
     prev_real = lines[0][0]
@@ -78,8 +92,26 @@ for n, st in enumerate(steps, 1):
         prev_real = rt
         actions.append((T, 'line', ln)); T += dt
     T += 6.5 if n == 5 else (4.5 if n in (3, 4) else 3.5)
-actions.append((T, 'card', 'outro')); T += 7.0
+    T = max(T, seg_start + need(n))
+    segments.append((n, seg_start, T))
+actions.append((T, 'card', 'outro')); segments.append(('outro', T, T + max(8.0, need('outro')))); T += max(8.0, need('outro'))
 TOTAL = T
+
+cues = []  # (start, end, fr, en)
+for key, a0, a1 in segments:
+    items = SUBS[key]; w = [len(fr) for fr, _ in items]; tot = sum(w); span = a1 - a0 - 0.4; x = a0 + 0.2
+    for (fr, en), wi in zip(items, w):
+        d = span * wi / tot; cues.append((x, x + d - 0.05, fr, en)); x += d
+def cue_at(t):
+    for a0, a1, fr, en in cues:
+        if a0 <= t < a1: return fr
+    return ''
+def stamp(t):
+    ms = int(round(t * 1000)); return '%02d:%02d:%02d,%03d' % (ms // 3600000, ms // 60000 % 60, ms // 1000 % 60, ms % 1000)
+base = os.path.splitext(OUT)[0]
+for lang, idx in (('fr', 2), ('en', 3)):
+    with open(f'{base}.{lang}.srt', 'w', encoding='utf8') as fh:
+        for i, c in enumerate(cues, 1): fh.write(f'{i}\n{stamp(c[0])} --> {stamp(c[1])}\n{c[idx]}\n\n')
 
 # ---------- 4. render ----------
 def text(d, x, y, cells):
@@ -101,7 +133,7 @@ def card(kind):
         for i, s in enumerate(["• 2 constats trouvés par analyse AST, triés par score calculé", "• 2 correctifs minimaux, committés sur des branches locales", "• GS-001 : gain mesuré, plages disjointes (tas +8 % signalé)", "• GS-003 : gain mesuré sur PROXY (client simulé), étiqueté comme tel", "• Tokens « indisponibles » sans modèle : rien n'est estimé", "• Sur du code réel sans gaspillage (QuantiteQualite) : « rien à corriger »", "", "Limites : exemple conçu avec 2 problèmes ; énergie jamais mesurée ;", "évaluation comparative (conditions 1–3) non exécutée."]):
             d.text((80, 215 + i * 40), s, font=FS, fill=FG if i < 6 else COL[33])
     return im
-def render(screen, cap, tmp):
+def render(screen, cap, tmp):  # cap unused: subtitles come from cues
     im = Image.new('RGB', (W, H), BG); d = ImageDraw.Draw(im)
     rows = screen[-(ROWS - (1 if tmp else 0)):] if True else screen
     y = PAD
@@ -121,7 +153,16 @@ for f in range(nframes):
         elif kind == 'line': screen += wrap(parse(pl))
         elif kind == 'tmp': tmp = pl
         elif kind == 'untmp': tmp = None
-    if changed: last = (card(card_kind) if card_kind else render(screen, cap, tmp)).tobytes(); changed = False
+    sub = cue_at(t)
+    if sub != cap: cap = sub; changed = True
+    if changed:
+        im = card(card_kind) if card_kind else render(screen, cap, tmp)
+        if card_kind: caption(ImageDraw.Draw(im), cap)
+        last = im.tobytes(); changed = False
     ff.stdin.write(last)
 ff.stdin.close(); ff.wait()
+# soft-subtitle version (selectable FR/EN tracks)
+soft = base + '.softsubs.mp4'
+subprocess.run(['ffmpeg', '-y', '-loglevel', 'error', '-i', OUT, '-i', f'{base}.fr.srt', '-i', f'{base}.en.srt', '-map', '0:v', '-map', '1', '-map', '2', '-c:v', 'copy', '-c:s', 'mov_text', '-metadata:s:s:0', 'language=fra', '-metadata:s:s:1', 'language=eng', '-disposition:s:0', 'default', soft], check=True)
+print(f'wrote {soft}')
 print(f'wrote {OUT} ({TOTAL:.0f} s, {os.path.getsize(OUT) / 1e6:.1f} MB)')
