@@ -18,7 +18,7 @@ COL = {32: (63, 185, 80), 33: (210, 153, 34), 31: (248, 81, 73), 36: (57, 197, 2
 DIM = (110, 118, 129)
 
 # ---------- 1. record a real run with timestamps ----------
-env = dict(os.environ, FORCE_COLOR='1', GS_DEMO_REPORT_LINES='24')
+env = dict(os.environ, FORCE_COLOR='1', GS_DEMO_REPORT_LINES='10')
 p = subprocess.Popen(['node', os.path.join(ROOT, 'demo', 'run-demo.mjs'), '--runs', '9'], stdout=subprocess.PIPE, stderr=subprocess.STDOUT, cwd=ROOT, env=env)
 t0 = time.time(); raw = []; buf = b''
 while True:
@@ -52,9 +52,9 @@ def wrap(cells):
 
 SUBS = {
  'intro': [("Trouve le gaspillage de ressources dans du code JS/TS, le corrige et prouve le gain.", "Finds resource waste in JS/TS code, fixes it and proves the gain."),
-           ("Cette démo exécute le vrai pipeline, sans aucun appel de modèle.", "This demo runs the real pipeline, with no model calls at all.")],
+           ("Voici le vrai pipeline, rejoué sur une analyse réelle enregistrée.", "Here is the real pipeline, replayed on a recorded real analysis.")],
  1: [("Étape 1 — Scan : un scanner AST, basé sur le compilateur TypeScript, repère les motifs gaspilleurs.", "Step 1 — Scan: an AST scanner built on the TypeScript compiler spots wasteful patterns."),
-     ("Aucun modèle n'est appelé : deux constats, GS-001 et GS-003.", "No model is called: two findings, GS-001 and GS-003.")],
+     ("Deux constats : GS-001 et GS-003.", "Two findings: GS-001 and GS-003.")],
  2: [("Étape 2 — Triage : un score calculé (fréquence × coût × confiance) décide du verdict.", "Step 2 — Triage: a computed score (frequency x cost x confidence) decides the verdict."),
      ("Les deux constats sont atteignables depuis une route : verdict FIX, avec la justification écrite.", "Both findings are reachable from a request route: verdict FIX, with the rationale written out.")],
  3: [("Étape 3 — Correctif : une branche git par règle ; typecheck et tests d'abord sur le code non modifié.", "Step 3 — Fix: one git branch per rule; typecheck and tests run first on the unmodified code."),
@@ -63,8 +63,10 @@ SUBS = {
  4: [("Étape 4 — Mesure : même scénario avant et après, mesures entrelacées.", "Step 4 — Measure: same scenario before and after, interleaved runs."),
      ("Un gain n'est revendiqué que si les plages min–max ne se chevauchent pas.", "A gain is claimed only if the min–max ranges do not overlap."),
      ("GS-003 est un PROXY (client simulé). Pour GS-001, le tas augmente d'environ 8 % : c'est affiché.", "GS-003 is a PROXY (simulated client). For GS-001 heap use rises about 8%: it is shown, not hidden.")],
- 5: [("Étape 5 — Rapport : min, médiane et max pour chaque métrique.", "Step 5 — Report: min, median and max for every metric."),
-     ("Les tokens sont « indisponibles » : aucun modèle n'a tourné, rien n'est estimé en silence.", "Tokens are 'unavailable': no model ran, and nothing is silently estimated.")],
+ 5: [("Étape 5 — Rapport : min, médiane et max pour chaque métrique, verdict de la règle du bruit.", "Step 5 — Report: min, median and max for every metric, with the noise-rule verdict."),
+     ("Les gains mesurés sur client simulé sont marqués PROXY.", "Gains measured on a simulated client are marked PROXY.")],
+ 6: [("Étape 6 — Coût : tokens réels relevés par phase, 771 345 au total dont 25 321 hors cache.", "Step 6 — Cost: real tokens recorded per phase, 771,345 in total of which 25,321 were not cached."),
+     ("Seuil de rentabilité : de quelques dizaines de milliers à quelques millions d'exécutions selon des hypothèses affichées (estimation).", "Break-even: from tens of thousands to a few million executions, depending on stated assumptions (an estimate).")],
  'outro': [("Bilan : deux constats, deux correctifs, deux gains mesurés, dont un proxy.", "Summary: two findings, two fixes, two measured gains, one of them a proxy."),
            ("Sur du code réel sans gaspillage, le skill répond « rien à corriger ».", "On real code without waste, the skill answers 'nothing to fix'.")],
 }
@@ -91,7 +93,7 @@ for n, st in enumerate(steps, 1):
             T += 2.2; actions.append((T, 'untmp', ''))
         prev_real = rt
         actions.append((T, 'line', ln)); T += dt
-    T += 6.5 if n == 5 else (4.5 if n in (3, 4) else 3.5)
+    T += 6.5 if n == 6 else (4.5 if n in (3, 4, 5) else 3.5)
     T = max(T, seg_start + need(n))
     segments.append((n, seg_start, T))
 actions.append((T, 'card', 'outro')); segments.append(('outro', T, T + max(8.0, need('outro')))); T += max(8.0, need('outro'))
@@ -125,12 +127,12 @@ def card(kind):
     im = Image.new('RGB', (W, H), BG); d = ImageDraw.Draw(im)
     if kind == 'intro':
         d.text((80, 150), 'greenskill-analyser', font=FT, fill=COL[32])
-        for i, s in enumerate(["Trouve le gaspillage de ressources dans du code JS/TS,", "le corrige sans casser, PROUVE le gain par la mesure,", "et dit ce que l'analyse a coûté.", "", "Démo : vrai pipeline, aucun appel de modèle, aucun crédit."]):
+        for i, s in enumerate(["Trouve le gaspillage de ressources dans du code JS/TS,", "le corrige sans casser, PROUVE le gain par la mesure,", "et dit ce que l'analyse a coûté.", "", "Démo : le vrai pipeline, rejoué sur une analyse réelle."]):
             d.text((80, 250 + i * 40), s, font=FS, fill=FG if i != 4 else COL[33])
-        d.text((80, 580), 'scan  →  triage  →  correctif  →  mesure  →  rapport', font=FS, fill=COL[36])
+        d.text((80, 580), 'scan → triage → correctif → mesure → rapport → coût', font=FS, fill=COL[36])
     else:
         d.text((80, 110), 'Ce que la démo a montré', font=FT, fill=COL[32])
-        for i, s in enumerate(["• 2 constats trouvés par analyse AST, triés par score calculé", "• 2 correctifs minimaux, committés sur des branches locales", "• GS-001 : gain mesuré, plages disjointes (tas +8 % signalé)", "• GS-003 : gain mesuré sur PROXY (client simulé), étiqueté comme tel", "• Tokens « indisponibles » sans modèle : rien n'est estimé", "• Sur du code réel sans gaspillage (QuantiteQualite) : « rien à corriger »", "", "Limites : exemple conçu avec 2 problèmes ; énergie jamais mesurée ;", "évaluation comparative (conditions 1–3) non exécutée."]):
+        for i, s in enumerate(["• 2 constats trouvés par analyse AST, triés par score calculé", "• 2 correctifs minimaux, committés sur des branches locales", "• GS-001 : gain mesuré, plages disjointes (tas +8 % signalé)", "• GS-003 : gain mesuré sur PROXY (client simulé), étiqueté comme tel", "• Coût de l'analyse en tokens réels, avec seuil de rentabilité", "• Sur du code réel sans gaspillage (QuantiteQualite) : « rien à corriger »", "", "Limites : exemple conçu avec 2 problèmes ; énergie jamais mesurée ;", "évaluation comparative (conditions 1–3) non exécutée."]):
             d.text((80, 215 + i * 40), s, font=FS, fill=FG if i < 6 else COL[33])
     return im
 def render(screen, cap, tmp):  # cap unused: subtitles come from cues

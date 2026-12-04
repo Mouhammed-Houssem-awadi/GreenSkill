@@ -1,8 +1,8 @@
-# Démo de greenskill-analyser (sans modèle, sans crédits)
+# Démo de greenskill-analyser
 
-`npm run demo` exécute **le vrai pipeline du skill**, sans aucun appel à un modèle :
+`npm run demo` exécute **le vrai pipeline du skill** :
 scan → triage → correctifs → mesures → rapport, sur un petit projet d'exemple (API Express fictive avec tests).
-Seule différence avec une vraie session : l'étape où Claude *écrit* le patch de la règle GS-003 est remplacée par un patch pré-écrit (`demo/gs-003-edits.json`). Tout le reste (scanner, triage, garde-fous, mesures, rapport) est le code livré dans `greenskill-analyser/scripts/`.
+La démo rejoue une analyse réelle enregistrée : le patch de GS-003 (`demo/gs-003-edits.json`) et le relevé de tokens (`demo/recorded/tokens.json`) viennent de la session Claude Code qui a analysé ce même projet. Tout le reste (scanner, triage, garde-fous, mesures, rapport) est le code livré dans `greenskill-analyser/scripts/`, exécuté en direct.
 
 ## Lancer
 
@@ -17,7 +17,7 @@ Une sortie complète d'exemple est dans `demo/sample-output.txt` (les durées va
 
 ## Vidéo
 
-Dans `demo/video/` (≈ 1 min 30, 1280×720, sans voix) : enregistrement d'une **vraie exécution** de la démo, rendu en vidéo de terminal; l'attente des mesures est accélérée.
+Dans `demo/video/` (≈ 1 min 40, 1280×720, sans voix) : enregistrement d'une **vraie exécution** de la démo, rendu en vidéo de terminal; l'attente des mesures est accélérée.
 
 | Fichier | Contenu |
 |---|---|
@@ -25,7 +25,7 @@ Dans `demo/video/` (≈ 1 min 30, 1280×720, sans voix) : enregistrement d'une *
 | `greenskill-demo.softsubs.mp4` | même vidéo, sous-titres **sélectionnables** FR / EN (lecteur VLC, QuickTime, etc.) |
 | `greenskill-demo.fr.srt`, `greenskill-demo.en.srt` | fichiers de sous-titres seuls (YouTube, montage) |
 
-Les sous-titres sont des phrases courtes synchronisées sur chaque étape (≤ 16 caractères/s). Pour tout régénérer (ffmpeg + Pillow, aucun crédit) :
+Les sous-titres sont des phrases courtes synchronisées sur chaque étape (≤ 16 caractères/s). Pour tout régénérer (ffmpeg + Pillow requis) :
 
 ```bash
 python3 demo/video/make-video.py            # relance la démo, enregistre, rend les MP4 et les .srt
@@ -39,7 +39,8 @@ python3 demo/video/make-video.py            # relance la démo, enregistre, rend
 | 2 | **Triage** | Score = fréquence × coût unitaire × confiance, avec la justification en clair. Les deux sont `FIX` : atteignables depuis une route. |
 | 3 | **Correctif** | Un worktree git par règle, typecheck + tests d'abord sur le code **non modifié**, puis le patch (`Set` hissé hors de la boucle ; pool de 5 appels au lieu d'un à un), mêmes garde-fous, couverture des lignes modifiées. Commit sur `green/GS-001` et `green/GS-003`; rien n'est poussé. |
 | 4 | **Mesure** | Avant/après entrelacés, 1 échauffement écarté, plages min–max. Gain revendiqué seulement si les plages ne se chevauchent pas. GS-003 est étiqueté **PROXY** (client simulé à 2 ms). Le tas de GS-001 **monte** d'environ 8 % (le `Set`): la démo l'affiche comme régression, sans la cacher. |
-| 5 | **Rapport** | `report.md` en français: synthèse, verdicts, diffs, tableaux min/médiane/max, et les tokens **« INDISPONIBLES »** (aucun modèle appelé: rien n'est estimé en silence). |
+| 5 | **Rapport** | `report.md` en français : synthèse, verdicts, diffs, tableaux min/médiane/max, règle du bruit, mention PROXY. |
+| 6 | **Coût et rentabilité** | Tokens réels par phase (771 k au total, dont ≈ 25 k hors cache), gain pour 10 000 tokens, tableau de seuil de rentabilité (hypothèses énergétiques affichées : estimation, jamais un fait). |
 
 Ordres de grandeur observés (voir `sample-output.txt`): GS-001 ≈ −97 % de temps mur; GS-003 ≈ −78 % (proxy de latence).
 
@@ -54,7 +55,7 @@ node greenskill-analyser/scripts/scan/triage.mjs /tmp/qq.json
 
 Résultat: 3 constats, aucun `FIX` (deux `MEASURE-FIRST` sur une liste fixe de 4 époques, un `REPORT`). « Rien à corriger » est un résultat valide.
 
-## Utiliser le vrai skill dans Claude Code (consomme de l'usage Claude)
+## Utiliser le vrai skill dans Claude Code
 
 ```bash
 mkdir -p .claude/skills && ln -s /chemin/vers/greenskill/greenskill-analyser .claude/skills/greenskill-analyser
@@ -65,4 +66,4 @@ Déclencheurs: `/greenskill-analyser`, « réduis la consommation de ce code »,
 
 ## Limites de la démo
 
-Projet d'exemple conçu pour contenir deux problèmes: il prouve que la chaîne fonctionne, pas qu'un code réel en contient. Les gains GS-003 sont des proxies de latence. Aucun chiffre d'énergie n'est produit sans hypothèses explicites.
+Projet d'exemple conçu pour contenir deux problèmes : il prouve que la chaîne fonctionne, pas qu'un code réel en contient. La démo ne relance pas Claude : patch GS-003 et tokens sont ceux de la session enregistrée (`demo/recorded/`). Les gains GS-003 sont des proxies de latence. Aucun chiffre d'énergie n'est produit sans hypothèses explicites.

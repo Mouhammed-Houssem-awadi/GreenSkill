@@ -74,11 +74,11 @@ Formule : coût de l'analyse ÷ gain par exécution. Entrées : `executions_per_
 - **Évaluation incomplète** : les conditions 1 à 3 (prompt naïf, `/code-review`, skill de perf existant), les répétitions (≥ 3 par cellule) et l'étiquetage en aveugle n'ont **pas** été exécutés (pas de budget d'usage Claude) ; les 4 runs de la condition 5 sont des runs uniques. Les taux de déclenchement du skill ne sont pas mesurés (jeu de requêtes écrit dans `eval/triggers/`). L'optimisation de la description n'a pas été faite.
 - Seul un dépôt open source (CollabNote) a donné un correctif réel ; sans suite de tests, donc comportement non vérifié par les tests du projet. QuantiteQualite n'a, à ce jour, aucun correctif justifié.
 
-## 6. Script de démonstration (≈ 5 min, sans crédits)
+## 6. Script de démonstration (≈ 5 min)
 
-Préparer : `npm ci` à la racine. Détails et sortie d'exemple : `demo/README.md`, `demo/sample-output.txt`.
+Préparer : `npm ci` à la racine. Détails, vidéo sous-titrée et sortie d'exemple : `demo/README.md`, `demo/video/`.
 
-1. `npm run demo:live` : la démo exécute le vrai pipeline sans modèle et marque une pause entre les étapes. Commenter : **scan** (2 constats, AST) → **triage** (score et justification, 2 × `FIX`) → **correctif** (baseline sur le code non modifié, patch minimal, garde-fous, branches `green/*`, rien de poussé) → **mesure** (plages avant/après qui ne se chevauchent pas, **PROXY** sur GS-003, tas +8 % sur GS-001) → **rapport** (tokens « indisponibles » : aucun modèle appelé).
-2. Montrer un résultat nul, gratuit : scan + triage sur `eval/targets/quantite-qualite` → « rien à corriger ».
+1. `npm run demo:live` : la démo exécute le vrai pipeline et marque une pause entre les étapes. Commenter : **scan** (2 constats, AST) → **triage** (score et justification, 2 × `FIX`) → **correctif** (baseline sur le code non modifié, patch minimal, garde-fous, branches `green/*`, rien de poussé) → **mesure** (plages avant/après qui ne se chevauchent pas, **PROXY** sur GS-003, tas +8 % sur GS-001) → **rapport** → **coût en tokens et seuil de rentabilité** (tokens réels de la session enregistrée).
+2. Montrer un résultat nul : scan + triage sur `eval/targets/quantite-qualite` → « rien à corriger ».
 3. Montrer `docs/restitution/restitution.md` et `eval/results/summary.md` pour les runs réels déjà enregistrés (CollabNote, atomic-crm, QuantiteQualite, tokens et coûts).
 4. Conclure sur les limites (section 5) : ce qui est mesuré, ce qui est un proxy, ce qui reste à évaluer.

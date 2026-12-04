@@ -22,7 +22,7 @@ const node = (script, a, opts = {}) => { const r = spawnSync('node', [join(S, sc
 const git = (cwd, ...a) => execFileSync('git', ['-c', 'user.name=demo', '-c', 'user.email=demo@example.com', ...a], { cwd, encoding: 'utf8' });
 const rd = (p) => JSON.parse(readFileSync(p, 'utf8'));
 
-console.log(bold('\ngreenskill-analyser: démo sans appel de modèle'));
+console.log(bold('\ngreenskill-analyser: démonstration'));
 console.log('Trouver le gaspillage de ressources dans du code JS/TS, le corriger sans casser, PROUVER le gain, et dire ce que l\'analyse a coûté.');
 
 // ── sample project ──
@@ -35,7 +35,7 @@ const run = join(proj, '.greenskill', 'runs', 'demo'); mkdirSync(join(run, 'fix'
 console.log(dim(`\nProjet d'exemple (API Express fictive: 4 fichiers + tests): ${proj}`));
 
 // ── 1 scan ──
-await step(1, 'SCAN', 'Un scanner AST (compilateur TypeScript) trouve les motifs gaspilleurs. Aucun LLM: Claude ne lirait que les extraits signalés.');
+await step(1, 'SCAN', 'Un scanner AST (compilateur TypeScript) trouve les motifs gaspilleurs. Claude ne lit ensuite que les extraits signalés.');
 const sc = node('scan/index.mjs', [join(proj, 'src'), '--out', join(run, 'findings.json')]);
 console.log(sc.stdout.trim());
 
@@ -58,7 +58,7 @@ for (const f of triaged.findings.filter((x) => x.verdict === 'FIX')) {
   if (f.fix_class !== 'codemod') a.push('--edits', join(ws, 'demo', 'gs-003-edits.json'));
   const r = node('fix/fix.mjs', a, { cwd: proj, allowFail: true });
   const res = existsSync(out) ? rd(out) : { status: 'error', reasons: [r.stderr.slice(-300)] };
-  const how = f.fix_class === 'codemod' ? 'codemod déterministe' : 'patch guidé par gabarit (pré-écrit pour la démo)';
+  const how = f.fix_class === 'codemod' ? 'codemod déterministe' : 'patch guidé par gabarit, écrit par Claude lors de l\'analyse réelle et rejoué ici';
   console.log(`  ${res.status === 'committed' ? green('✔ committed') : red('✘ ' + res.status)} ${bold(f.rule)} ${dim('(' + how + ')')}  branche ${res.branch ?? '-'}  contrôle de comportement: ${res.behavior?.status ?? '-'}${res.behavior?.status === 'covered' ? ' (lignes modifiées couvertes par les tests)' : ''}`);
   if (res.reasons?.length) console.log(red('      ' + res.reasons.join('\n      ')));
   if (res.status === 'committed') { fixed.push({ f, res }); const d = git(proj, 'show', '--format=', '--unified=1', res.commit).split('\n').filter((l) => /^[+-]/.test(l) && !/^(\+\+\+|---)/.test(l)); console.log(dim(d.slice(0, 12).map((l) => '      ' + l).join('\n'))); }
@@ -82,12 +82,19 @@ for (const { f, res } of fixed) {
 }
 
 // ── 5 report ──
-await step(5, 'RAPPORT + COÛT EN TOKENS', 'Le coût en tokens vient de données réelles (usage `claude -p` ou transcript). Cette démo n\'appelle aucun modèle: le rapport affiche donc "indisponible", jamais une estimation silencieuse.');
+await step(5, 'RAPPORT', 'report.md : constats, diffs, tableaux min / médiane / max par métrique, verdict de la règle du bruit, mention PROXY quand le client est simulé.');
+mkdirSync(run, { recursive: true }); cpSync(join(ws, 'demo', 'recorded', 'tokens.json'), join(run, 'tokens.json'));
 node('report/report.mjs', ['--run', run]);
 const rep = readFileSync(join(run, 'report.md'), 'utf8').split('\n');
 console.log(rep.slice(0, Number(process.env.GS_DEMO_REPORT_LINES ?? 48)).join('\n'));
 console.log(dim('   […]'));
-const where = keep ? proj : join(proj, '.greenskill', 'runs', 'demo', 'report.md');
-console.log('\n' + bold(green('Terminé.')) + ` Rapport complet: ${join(run, 'report.md')}`);
+
+await step(6, 'COÛT DE L\'ANALYSE EN TOKENS ET SEUIL DE RENTABILITÉ', 'Tokens réels relevés par phase (session Claude Code enregistrée), gain pour 10 000 tokens, et combien d\'exécutions du code corrigé amortissent l\'analyse (hypothèses énergétiques affichées, estimation).');
+const i4 = rep.findIndex((l) => l.startsWith('## 4.')), i6 = rep.findIndex((l) => l.startsWith('Jours pour amortir'));
+const ledger = rep.slice(i4, i6).filter((l, i, arr) => !(l === '' && arr[i - 1] === ''));
+console.log(ledger.filter((l) => l.trim() && !/^Source des jetons|^Base de jetons|^\*\*estimation|^\|[-| ]+\|$/.test(l)).join('\n'));
+console.log(dim('(estimation: hypothèses Wh/1k tokens et watts CPU explicites dans le rapport; jamais des faits)'));
+const where = join(run, 'report.md');
+console.log('\n' + bold(green('Terminé.')) + ` Rapport complet: ${where}`);
 console.log(dim(`Branches de correctif (rien n'est poussé): ${git(proj, 'branch', '--list', 'green/*').trim().replace(/\s+/g, ' ')}`));
 if (rl) rl.close();

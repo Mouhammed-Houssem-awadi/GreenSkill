@@ -1,64 +1,72 @@
 1
-00:00:00,200 --> 00:00:05,627
+00:00:00,200 --> 00:00:05,624
 Trouve le gaspillage de ressources dans du code JS/TS, le corrige et prouve le gain.
 
 2
-00:00:05,677 --> 00:00:09,800
-Cette démo exécute le vrai pipeline, sans aucun appel de modèle.
+00:00:05,674 --> 00:00:09,925
+Voici le vrai pipeline, rejoué sur une analyse réelle enregistrée.
 
 3
-00:00:10,250 --> 00:00:16,637
+00:00:10,375 --> 00:00:16,812
 Étape 1 — Scan : un scanner AST, basé sur le compilateur TypeScript, repère les motifs gaspilleurs.
 
 4
-00:00:16,687 --> 00:00:20,537
-Aucun modèle n'est appelé : deux constats, GS-001 et GS-003.
+00:00:16,862 --> 00:00:18,975
+Deux constats : GS-001 et GS-003.
 
 5
-00:00:20,988 --> 00:00:26,437
+00:00:19,425 --> 00:00:24,874
 Étape 2 — Triage : un score calculé (fréquence × coût × confiance) décide du verdict.
 
 6
-00:00:26,487 --> 00:00:32,713
+00:00:24,924 --> 00:00:31,150
 Les deux constats sont atteignables depuis une route : verdict FIX, avec la justification écrite.
 
 7
-00:00:33,163 --> 00:00:39,586
+00:00:31,600 --> 00:00:38,023
 Étape 3 — Correctif : une branche git par règle ; typecheck et tests d'abord sur le code non modifié.
 
 8
-00:00:39,636 --> 00:00:45,418
+00:00:38,073 --> 00:00:43,856
 Patch minimal : un Set hissé hors de la boucle, puis un pool de 5 appels au lieu d'un à un.
 
 9
-00:00:45,468 --> 00:00:49,200
+00:00:43,906 --> 00:00:47,638
 Les tests couvrent les lignes modifiées. Rien n'est poussé.
 
 10
-00:00:49,650 --> 00:00:54,028
+00:00:48,088 --> 00:00:52,466
 Étape 4 — Mesure : même scénario avant et après, mesures entrelacées.
 
 11
-00:00:54,078 --> 00:00:58,714
+00:00:52,516 --> 00:00:57,151
 Un gain n'est revendiqué que si les plages min–max ne se chevauchent pas.
 
 12
-00:00:58,764 --> 00:01:04,875
+00:00:57,201 --> 00:01:03,312
 GS-003 est un PROXY (client simulé). Pour GS-001, le tas augmente d'environ 8 % : c'est affiché.
 
 13
-00:01:05,325 --> 00:01:09,678
-Étape 5 — Rapport : min, médiane et max pour chaque métrique.
+00:01:03,762 --> 00:01:09,649
+Étape 5 — Rapport : min, médiane et max pour chaque métrique, verdict de la règle du bruit.
 
 14
-00:01:09,728 --> 00:01:16,175
-Les tokens sont « indisponibles » : aucun modèle n'a tourné, rien n'est estimé en silence.
+00:01:09,699 --> 00:01:13,238
+Les gains mesurés sur client simulé sont marqués PROXY.
 
 15
-00:01:16,625 --> 00:01:21,406
-Bilan : deux constats, deux correctifs, deux gains mesurés, dont un proxy.
+00:01:13,688 --> 00:01:19,360
+Étape 6 — Coût : tokens réels relevés par phase, 771 345 au total dont 25 321 hors cache.
 
 16
-00:01:21,456 --> 00:01:25,975
+00:01:19,410 --> 00:01:27,912
+Seuil de rentabilité : de quelques dizaines de milliers à quelques millions d'exécutions selon des hypothèses affichées (estimation).
+
+17
+00:01:28,362 --> 00:01:33,143
+Bilan : deux constats, deux correctifs, deux gains mesurés, dont un proxy.
+
+18
+00:01:33,193 --> 00:01:37,712
 Sur du code réel sans gaspillage, le skill répond « rien à corriger ».
 
