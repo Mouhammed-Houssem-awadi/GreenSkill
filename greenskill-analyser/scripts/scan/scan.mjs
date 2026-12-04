@@ -80,10 +80,11 @@ export function scanSource(text, file, { rules = RULES, pkg = null } = {}) {
   return { findings, suppressed, degraded };
 }
 
-export function scanDir(root, { include = [], exclude = DEFAULT_EXCLUDE, rules = RULES } = {}) {
-  const out = { version: 1, root, files_scanned: 0, degraded_files: [], findings: [], suppressed: [] };
+export function scanDir(root, { include = [], exclude = DEFAULT_EXCLUDE, rules = RULES, base = root } = {}) {
+  // `base`: finding paths are relative to it (the git top level when scanning a sub-directory), so fix/measure can address files.
+  const out = { version: 1, root, base, files_scanned: 0, degraded_files: [], findings: [], suppressed: [] };
   for (const abs of walk(root, { include, exclude })) {
-    const rel = relative(root, abs).split('\\').join('/');
+    const rel = relative(base, abs).split('\\').join('/');
     let text; try { text = readFileSync(abs, 'utf8'); } catch { continue; }
     const r = scanSource(text, rel, { rules, pkg: packageOf(abs, root) });
     out.files_scanned++;

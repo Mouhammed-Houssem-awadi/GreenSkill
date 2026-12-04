@@ -12,7 +12,7 @@ if (out) {
   const origAppend = fs.appendFileSync.bind(fs);
   const counts = {};
   const bump = (k, n = 1) => { counts[k] = (counts[k] ?? 0) + n; };
-  const marks = {};
+  const marks = {}, cpuAt = {};
   const probes = {};
 
   // --- fs counters (wrapped on the default export; syncBuiltinESMExports updates named imports)
@@ -49,7 +49,7 @@ if (out) {
   globalThis.__gs = {
     count: bump,
     hit: (id) => { probes[id] = (probes[id] ?? 0) + 1; },
-    mark: (name) => { marks[name] = performance.now(); },
+    mark: (name) => { marks[name] = performance.now(); cpuAt[name] = process.cpuUsage(); },
     /** Count `from()`/`rpc()` calls (one per query) on a supabase-like client; returns the same client shape via Proxy. */
     instrument(client, label = 'supabase') {
       return new Proxy(client, { get(t, p, r) { const v = Reflect.get(t, p, r); if ((p === 'from' || p === 'rpc') && typeof v === 'function') return (...a) => { bump(`${label}.${String(p)}`); return v.apply(t, a); }; return v; } });
@@ -62,7 +62,8 @@ if (out) {
     const rec = {
       pid: process.pid, argv: process.argv.slice(1, 3), process_ms: +(performance.now() - t0).toFixed(3),
       region_ms: marks.start != null && marks.end != null ? +(marks.end - marks.start).toFixed(3) : null,
-      cpu_ms: +((cpu.user + cpu.system) / 1000).toFixed(3), peak_heap_mb: +(peakHeap / 1048576).toFixed(3),
+      // CPU of the marked region when the scenario marks one (excludes runtime/transpiler startup), else of the whole process
+      cpu_ms: +((cpuAt.start && cpuAt.end ? cpuAt.end.user + cpuAt.end.system - cpuAt.start.user - cpuAt.start.system : cpu.user + cpu.system) / 1000).toFixed(3), cpu_total_ms: +((cpu.user + cpu.system) / 1000).toFixed(3), peak_heap_mb: +(peakHeap / 1048576).toFixed(3),
       lag_p99_ms: +(lag.percentile(99) / 1e6).toFixed(3), lag_max_ms: +(lag.max / 1e6).toFixed(3), counts, probes,
     };
     origAppend(out, JSON.stringify(rec) + '\n');

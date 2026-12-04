@@ -46,6 +46,19 @@ export async function setupWorktree(repo, dir, config = {}) {
   return log;
 }
 
+/** Detached worktree at an arbitrary ref (used to measure base vs fixed commit). */
+export async function createDetached(repo, ref, name, config = {}) {
+  repo = git(resolve(repo), ['rev-parse', '--show-toplevel']).trim();
+  const key = createHash('sha1').update(repo).digest('hex').slice(0, 8);
+  const dir = join(tmpdir(), 'greenskill-wt', `${basename(repo)}-${key}`, `${name}-${ref.slice(0, 8)}`);
+  if (existsSync(dir)) git(repo, ['worktree', 'remove', '--force', dir], { allowFail: true });
+  git(repo, ['worktree', 'prune']);
+  mkdirSync(dirname(dir), { recursive: true });
+  git(repo, ['worktree', 'add', '--detach', dir, ref]);
+  const setup = await setupWorktree(repo, dir, config);
+  return { repo, dir, ref, setup };
+}
+
 export function removeWorktree(wt) { git(wt.repo, ['worktree', 'remove', '--force', wt.dir], { allowFail: true }); }
 
 export function detectGates(dir) {

@@ -89,7 +89,7 @@ export function triage(findingsDoc, { overrides = {} } = {}) {
   const graph = buildGraph(root);
   const cache = new Map();
   for (const f of findingsDoc.findings) {
-    const abs = resolve(root, f.file);
+    const abs = resolve(findingsDoc.base ?? root, f.file);
     if (!cache.has(abs)) cache.set(abs, parseFile(abs, readFileSync(abs, 'utf8')));
     const sf = cache.get(abs);
     const node = nodeAt(sf, f.line, f.column);

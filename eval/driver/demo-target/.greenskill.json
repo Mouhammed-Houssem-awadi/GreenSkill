@@ -1,0 +1,16 @@
+{
+  "fix": {
+    "gates": { "typecheck": "npm run typecheck", "test": "npm test" },
+    "coverage_cmd": "npx vitest run --coverage --coverage.provider=v8 --coverage.reporter=lcov --coverage.include=src/**",
+    "coverage_lcov": "coverage/lcov.info"
+  },
+  "measure": {
+    "runs": 9,
+    "scenarios": { "GS-001": "./node_modules/.bin/tsx scenarios/visible.ts", "GS-003": "npx tsx scenarios/price.ts" },
+    "proxy": ["GS-003"]
+  },
+  "report": {
+    "lang": "fr",
+    "executions_per_day": { "low": 1000, "mid": 100000, "high": 10000000 }
+  }
+}

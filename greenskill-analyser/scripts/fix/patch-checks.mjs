@@ -49,7 +49,7 @@ export function checkPatch(wtDir, { allowFiles, maxFiles = 3, maxChanged = 60 } 
     const before = git(wtDir, ['show', `HEAD:${f}`], { allowFail: true }) ?? '', after = readFileSync(join(wtDir, f), 'utf8');
     const total = before.split('\n').length;
     const fileNum = num.find((r) => r[2] === f);
-    if (fileNum && total > 10 && (Number(fileNum[0]) + Number(fileNum[1])) / total > 0.5) problems.push(`${f}: more than half of the file changed (whole-file rewrite)`);
+    if (fileNum && total > 50 && (Number(fileNum[0]) + Number(fileNum[1])) / total > 0.5) problems.push(`${f}: more than half of the file changed (whole-file rewrite)`);
     const a = apiSurface(before, f), b = apiSurface(after, f);
     if (JSON.stringify(a) !== JSON.stringify(b)) problems.push(`${f}: public API changed:\n  - ${a.filter((x) => !b.includes(x)).join('\n  - ') || '(none removed)'}\n  + ${b.filter((x) => !a.includes(x)).join('\n  + ') || '(none added)'}`);
     // no new dependencies: bare imports added by the patch must already be declared

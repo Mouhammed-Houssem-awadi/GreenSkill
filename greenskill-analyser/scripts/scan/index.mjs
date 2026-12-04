@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 // CLI: node scan/index.mjs <dir> [--out findings.json] [--include glob]... [--exclude glob]... [--rules GS-001,GS-003]
 import { writeFileSync } from 'node:fs';
+import { spawnSync } from 'node:child_process';
 import { resolve } from 'node:path';
 import { scanDir, RULES } from './scan.mjs';
 import { DEFAULT_EXCLUDE } from './walk.mjs';
@@ -9,7 +10,10 @@ const args = process.argv.slice(2);
 const opt = (name) => { const v = []; for (let i = 0; i < args.length; i++) if (args[i] === name) v.push(args[++i]); return v; };
 const root = resolve(args.find((a, i) => !a.startsWith('--') && !args[i - 1]?.startsWith('--')) ?? '.');
 const only = opt('--rules')[0]?.split(',');
+const top = spawnSync('git', ['rev-parse', '--show-toplevel'], { cwd: root, encoding: 'utf8' });
+const base = top.status === 0 ? top.stdout.trim() : root;
 const res = scanDir(root, {
+  base,
   include: opt('--include'),
   exclude: [...DEFAULT_EXCLUDE, ...opt('--exclude')],
   rules: only ? RULES.filter((r) => only.includes(r.id)) : RULES,

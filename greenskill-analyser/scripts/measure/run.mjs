@@ -4,7 +4,7 @@
 //  - metrics: wall (or marked region), cpu, peak heap (sampled), event-loop lag, call counts, custom counters.
 //  - noise rule: gain claimed only if before/after min-max ranges do not overlap.
 //  - scenario-hits-changed-code verification via probes (a separate untimed run); void if the probe never fires.
-import { mkdtempSync, readFileSync, writeFileSync, cpSync, rmSync, existsSync } from 'node:fs';
+import { mkdtempSync, readFileSync, writeFileSync, cpSync, rmSync, existsSync, mkdirSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, resolve, dirname } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
@@ -23,14 +23,16 @@ async function once(dir, scenario, env, timeout) {
   const nodeOpts = `${process.env.NODE_OPTIONS ?? ''} --import=${pathToFileURL(HOOK).href}`.trim();
   const r = await sh(scenario, dir, { timeout, env: { ...env, NODE_OPTIONS: nodeOpts, GS_METRICS_FILE: f } });
   const recs = readFileSync(f, 'utf8').split('\n').filter(Boolean).map((l) => JSON.parse(l));
+  // If the scenario marks a region, only that process is the subject (wrappers like npx/tsx/npm are overhead, not the code under test).
+  const subject = recs.some((x) => x.region_ms != null) ? recs.filter((x) => x.region_ms != null) : recs;
   const counts = {}, probes = {};
-  for (const x of recs) { for (const [k, v] of Object.entries(x.counts)) counts[k] = (counts[k] ?? 0) + v; for (const [k, v] of Object.entries(x.probes)) probes[k] = (probes[k] ?? 0) + v; }
+  for (const x of recs.filter((r) => subject.includes(r) || Object.keys(r.probes).length)) { for (const [k, v] of Object.entries(x.counts)) counts[k] = (counts[k] ?? 0) + v; for (const [k, v] of Object.entries(x.probes)) probes[k] = (probes[k] ?? 0) + v; }
   const region = recs.map((x) => x.region_ms).filter((x) => x != null);
   return {
     code: r.code, out: r.out, procs: recs.length,
     wall_ms: region.length ? Math.max(...region) : r.ms, wall_is_region: region.length > 0,
-    cpu_ms: recs.reduce((a, x) => a + x.cpu_ms, 0), peak_heap_mb: Math.max(0, ...recs.map((x) => x.peak_heap_mb)),
-    lag_p99_ms: Math.max(0, ...recs.map((x) => x.lag_p99_ms)), lag_max_ms: Math.max(0, ...recs.map((x) => x.lag_max_ms)), counts, probes,
+    cpu_ms: subject.reduce((a, x) => a + x.cpu_ms, 0), peak_heap_mb: Math.max(0, ...subject.map((x) => x.peak_heap_mb)),
+    lag_p99_ms: Math.max(0, ...subject.map((x) => x.lag_p99_ms)), lag_max_ms: Math.max(0, ...subject.map((x) => x.lag_max_ms)), counts, probes,
   };
 }
 
@@ -40,7 +42,7 @@ async function once(dir, scenario, env, timeout) {
 export async function measure(o) {
   const runs = Math.max(o.runs ?? 9, 7), warmup = o.warmup ?? 1;
   const env = { ...(o.env ?? {}), ...(o.fetchMock ? { GS_FETCH_MOCK: JSON.stringify(o.fetchMock) } : {}) };
-  const res = { scenario: o.scenario, runs, warmup, interleaved: true, node: process.version, platform: `${process.platform}-${process.arch}`, proxy: !!o.fetchMock || !!o.proxy, proxy_note: o.fetchMock ? `fetch replaced by a ${o.fetchMock.latency_ms ?? 0} ms mock: call counts are exact, time is a latency PROXY` : (o.proxy ? 'counts via mocked client (proxy)' : null) };
+  const res = { scenario: o.scenario, runs, warmup, interleaved: true, node: process.version, platform: `${process.platform}-${process.arch}`, proxy: !!o.fetchMock || !!o.proxy, proxy_note: o.fetchMock ? `fetch replaced by a ${o.fetchMock.latency_ms ?? 0} ms mock: call counts are exact, time is a latency PROXY` : (o.proxy ? 'the scenario simulates latency / uses a mocked client: time and counts are a PROXY for the real dependency' : null) };
 
   // 1. scenario must execute the changed code (untimed run on a probed copy of the AFTER tree)
   res.scenario_hits = { checked: false };
@@ -83,8 +85,16 @@ export async function measure(o) {
 
 if (import.meta.url === `file://${process.argv[1]}`) {
   const a = process.argv.slice(2); const opt = (n, d = null) => { const i = a.indexOf(n); return i >= 0 ? a[i + 1] : d; };
-  const r = await measure({ before: resolve(opt('--before')), after: resolve(opt('--after')), scenario: opt('--scenario'), runs: Number(opt('--runs', 9)), files: a.filter((x, i) => a[i - 1] === '--file'), primary: opt('--primary') ?? undefined,
+  let [beforeDir, afterDir, cleanup] = [opt('--before'), opt('--after'), []];
+  if (opt('--repo')) { // measure two commits of a repo in detached worktrees
+    const { createDetached, removeWorktree } = await import('../fix/worktree.mjs');
+    const cfg = opt('--config') ? JSON.parse(readFileSync(opt('--config'), 'utf8')) : {};
+    const b = await createDetached(resolve(opt('--repo')), opt('--base'), 'base', cfg.fix ?? {}), c = await createDetached(resolve(opt('--repo')), opt('--commit'), 'fixed', cfg.fix ?? {});
+    [beforeDir, afterDir, cleanup] = [b.dir, c.dir, [b, c]];
+    process.on('exit', () => cleanup.forEach(removeWorktree));
+  }
+  const r = await measure({ before: resolve(beforeDir), after: resolve(afterDir), scenario: opt('--scenario'), runs: Number(opt('--runs', 9)), files: a.filter((x, i) => a[i - 1] === '--file'), primary: opt('--primary') ?? undefined, proxy: a.includes('--proxy'),
     fetchMock: opt('--fetch-mock') ? JSON.parse(opt('--fetch-mock')) : undefined });
-  if (opt('--out')) writeFileSync(opt('--out'), JSON.stringify(r, null, 2));
+  if (opt('--out')) { mkdirSync(dirname(resolve(opt('--out'))), { recursive: true }); writeFileSync(opt('--out'), JSON.stringify(r, null, 2)); }
   console.log(JSON.stringify({ verdict: r.verdict, reason: r.reason, primary: r.primary && r.metrics?.[r.primary], scenario_hits: r.scenario_hits, counters: r.counters && Object.fromEntries(Object.entries(r.counters).map(([k, v]) => [k, [v.before.median, v.after.median]])) }, null, 1));
 }

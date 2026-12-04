@@ -3,8 +3,8 @@
 //   worktree -> baseline gates (unpatched) -> patch (codemod | template-guided edits/diff) -> structural checks
 //   -> gates again (new failures only) -> behavior check (coverage | differential) -> commit `fix(GS-xxx): ...` on green/<rule> | revert.
 // A failing patch is reverted, never adjusted until green.
-import { readFileSync, writeFileSync, existsSync } from 'node:fs';
-import { join, resolve } from 'node:path';
+import { readFileSync, writeFileSync, existsSync, mkdirSync } from 'node:fs';
+import { join, resolve, dirname } from 'node:path';
 import { createWorktree, removeWorktree, detectGates } from './worktree.mjs';
 import { baseline, compare } from './gate.mjs';
 import { CODEMODS } from './codemods.mjs';
@@ -103,7 +103,7 @@ if (import.meta.url === `file://${process.argv[1]}`) {
     patch: opt('--patch') ? readFileSync(opt('--patch'), 'utf8') : undefined,
     differentialSpec: opt('--differential') ? JSON.parse(readFileSync(opt('--differential'), 'utf8')) : undefined,
   });
-  if (opt('--out')) writeFileSync(opt('--out'), JSON.stringify(r, null, 2));
+  if (opt('--out')) { mkdirSync(dirname(resolve(opt('--out'))), { recursive: true }); writeFileSync(opt('--out'), JSON.stringify(r, null, 2)); }
   console.log(JSON.stringify({ status: r.status, reasons: r.reasons, branch: r.branch, commit: r.commit, behavior: r.behavior?.status, verified: r.verified }, null, 1));
   process.exit(r.status === 'committed' ? 0 : 1);
 }
