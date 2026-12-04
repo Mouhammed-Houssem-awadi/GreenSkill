@@ -15,6 +15,14 @@ node demo/run-demo.mjs --runs 7 --keep   # moins de mesures; --runs N règle le 
 
 Une sortie complète d'exemple est dans `demo/sample-output.txt` (les durées varient d'une exécution à l'autre).
 
+## Vidéo
+
+`demo/video/greenskill-demo.mp4` (≈ 1 min, 1280×720, sous-titres en français, sans voix). C'est un enregistrement d'une **vraie exécution** de la démo, rendu en vidéo de terminal; l'attente des mesures est accélérée. Pour la régénérer (ffmpeg + Pillow requis, aucun crédit) :
+
+```bash
+python3 demo/video/make-video.py            # relance la démo, enregistre, rend l'MP4
+```
+
 ## Ce que la démo montre, étape par étape
 
 | # | Étape | Ce qu'on voit |

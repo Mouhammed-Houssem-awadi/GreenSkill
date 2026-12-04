@@ -14,7 +14,7 @@ const S = join(ws, 'greenskill-analyser', 'scripts');
 const args = process.argv.slice(2);
 const pause = args.includes('--pause'), keep = args.includes('--keep');
 const runs = args.includes('--runs') ? args[args.indexOf('--runs') + 1] : '9';
-const c = (n, s) => (process.stdout.isTTY ? `\x1b[${n}m${s}\x1b[0m` : s);
+const c = (n, s) => (process.stdout.isTTY || process.env.FORCE_COLOR ? `\x1b[${n}m${s}\x1b[0m` : s);
 const bold = (s) => c('1', s), dim = (s) => c('2', s), green = (s) => c('32', s), yellow = (s) => c('33', s), red = (s) => c('31', s), cyan = (s) => c('36', s);
 const rl = pause ? readline.createInterface({ input: process.stdin, output: process.stdout }) : null;
 const step = async (n, title, why) => { console.log('\n' + bold(cyan(`━━ ${n}. ${title}`))); console.log(dim(why)); if (rl) await rl.question(dim('   [Enter] ')); };
@@ -85,7 +85,7 @@ for (const { f, res } of fixed) {
 await step(5, 'RAPPORT + COÛT EN TOKENS', 'Le coût en tokens vient de données réelles (usage `claude -p` ou transcript). Cette démo n\'appelle aucun modèle: le rapport affiche donc "indisponible", jamais une estimation silencieuse.');
 node('report/report.mjs', ['--run', run]);
 const rep = readFileSync(join(run, 'report.md'), 'utf8').split('\n');
-console.log(rep.slice(0, 48).join('\n'));
+console.log(rep.slice(0, Number(process.env.GS_DEMO_REPORT_LINES ?? 48)).join('\n'));
 console.log(dim('   […]'));
 const where = keep ? proj : join(proj, '.greenskill', 'runs', 'demo', 'report.md');
 console.log('\n' + bold(green('Terminé.')) + ` Rapport complet: ${join(run, 'report.md')}`);
