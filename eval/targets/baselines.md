@@ -47,3 +47,7 @@ Node 22.22.1 (a transitive dependency declares `^22.22.2`: EBADENGINE warning on
 | quantite-qualite 66a5da67 | 54 | 2 (GS-001) | 0 | 0 | ~491k | $0.58 |
 | atomic-crm 3db4d5be `src/` | 387 | 26 | 0 | 0 | ~0.9M | $1.02 |
 | alfa-leetcode-api 78332114 `src/` | 45 | 0 (scanner only) | 0 | 0 | - | - |
+
+## QuantiteQualite re-pinned to 6bb8f1157cb4a01652326863a9416b721d17f1fb (upstream main after PR #18, fast-forward only; push still disabled)
+Gates: ci ok, typecheck ok, typecheck:server ok, tests 183/183 (24 files; fewer than before: the old server/mcp files were removed upstream), build ok.
+Scan: 52 files, 3 findings: GS-001 x2 (same constant-ERAS arrays, MEASURE-FIRST) and GS-022 x1 (`server/routes/era-events.ts:78`, REPORT: per-era read with named columns, no limit; bounded by the era's event count, a limit would truncate content). No FIX.
