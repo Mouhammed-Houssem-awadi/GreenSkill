@@ -63,7 +63,7 @@ export const GS011 = {
   check(node, { sf }, report) {
     const c = chainAt(node, sf); if (!c) return;
     const { segs } = c;
-    if (segs[0]?.name !== 'from' || !has(segs, 'select') || has(segs, 'in', 'insert', 'update', 'upsert', 'delete')) return;
+    if (segs[0]?.name !== 'from' || !has(segs, 'select') || has(segs, 'in', 'range', 'limit', 'insert', 'update', 'upsert', 'delete')) return; // range/limit = pagination: sequential by design, not N+1
     if (!has(segs, 'eq', 'match', 'filter', 'ilike', 'like', 'contains', 'single', 'maybeSingle')) return;
     const loop = loopOf(node); if (!loop) return;
     const bound = new Set([...loopBoundNames(loop), ...assignedNames(loop.kind === 'callback' ? loop.node.body : loop.node.statement)]); // iteration vars + counters mutated in the loop

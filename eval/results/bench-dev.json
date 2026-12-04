@@ -15,8 +15,8 @@
       "decoy_flags_zero": true
     },
     "triage": {
-      "cases": 10,
-      "ok": 10
+      "cases": 12,
+      "ok": 12
     }
   },
   "per_rule": {
@@ -155,6 +155,28 @@
       "findings": 1,
       "got": [
         "GS-001:FIX(52.5)"
+      ],
+      "ok": true
+    },
+    {
+      "file": "triage/server/app.ts",
+      "verdict": "MEASURE-FIRST",
+      "start": 24,
+      "end": 32,
+      "findings": 1,
+      "got": [
+        "GS-003:MEASURE-FIRST(52.5)"
+      ],
+      "ok": true
+    },
+    {
+      "file": "triage/server/app.ts",
+      "verdict": "MEASURE-FIRST",
+      "start": 35,
+      "end": 39,
+      "findings": 1,
+      "got": [
+        "GS-003:MEASURE-FIRST(52.5)"
       ],
       "ok": true
     },

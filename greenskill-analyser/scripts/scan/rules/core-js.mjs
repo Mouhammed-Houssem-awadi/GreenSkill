@@ -118,9 +118,47 @@ export const GS003 = {
     let early = false;
     const visit = (x) => { if (ts.isBreakStatement(x) || ts.isReturnStatement(x)) early = true; if (!ts.isFunctionLike(x)) ts.forEachChild(x, visit); };
     visit(ln.statement);
-    report({ node, loop, fix_class: 'template', extraRisk: early ? 'Loop has break/return: parallelizing may run calls that sequential code would have skipped.' : null });
+    // One finding per loop: report the first await only; several awaits in one body are an ordered sequence of steps.
+    const awaits = [];
+    const collectAwaits = (x) => { if (ts.isAwaitExpression(x)) awaits.push(x); if (!ts.isFunctionLike(x)) ts.forEachChild(x, collectAwaits); };
+    collectAwaits(ln.statement);
+    if (awaits[0] !== node) return;
+    const risks = [];
+    const shared = sharedStateWrites(ln.statement, node, bound);
+    if (shared) risks.push(`ordering-sensitive: the loop body also writes shared state (${shared}), so results are consumed in iteration order and a pool would need a larger rewrite.`);
+    if (early) risks.push('Loop has break/return: parallelizing may run calls that sequential code would have skipped.');
+    if (awaits.length > 1) risks.push('ordering-sensitive: the loop body awaits several steps in sequence (later steps may depend on earlier side effects).');
+    else if (MUTATING.test(callee)) risks.push('ordering-sensitive: the awaited call writes data (create/update/delete/send), so iteration order is observable.');
+    report({ node, loop, fix_class: 'template', extraRisk: risks.length ? risks.join(' ') : null });
   },
 };
+/** First write to state declared outside the loop body (push/assign/set...), ignoring pure counters and `acc.push(await ...)` result collection. */
+function sharedStateWrites(body, awaitNode, bound) {
+  const local = new Set(bound);
+  const decl = (x) => { if ((ts.isVariableDeclaration(x) || ts.isParameter(x) || ts.isBindingElement(x)) ) bindingNames(x.name, local); ts.forEachChild(x, decl); };
+  decl(body);
+  const root = (e) => { while (e && (ts.isPropertyAccessExpression(e) || ts.isElementAccessExpression(e) || ts.isNonNullExpression(e) || ts.isParenthesizedExpression(e))) e = e.expression; return e && ts.isIdentifier(e) ? e.text : null; };
+  const WRITERS = /^(push|unshift|splice|add|set|delete|clear|pop|shift|sort|reverse|fill|write|emit)$/;
+  const fromAwait = new Set(); // names bound by the await itself: `const { data } = await q; out.push(data)` is plain result collection
+  if (ts.isVariableDeclaration(awaitNode.parent)) bindingNames(awaitNode.parent.name, fromAwait);
+  const usesOnlyAwait = (e) => { const r = collectRefs(e); return r.size > 0 && [...r].every((n) => fromAwait.has(n)); };
+  let found = null;
+  const visit = (x) => {
+    if (found) return;
+    if (ts.isBinaryExpression(x) && x.operatorToken.kind >= ts.SyntaxKind.FirstAssignment && x.operatorToken.kind <= ts.SyntaxKind.LastAssignment) {
+      const counter = x.operatorToken.kind !== ts.SyntaxKind.EqualsToken && ts.isNumericLiteral(x.right);
+      const r = root(x.left); const holdsAwait = x.right === awaitNode || (x.pos <= awaitNode.pos && awaitNode.end <= x.end);
+      if (!counter && !holdsAwait && !usesOnlyAwait(x.right) && r && !local.has(r)) found = `${r} assigned`;
+    } else if (ts.isCallExpression(x) && ts.isPropertyAccessExpression(x.expression) && WRITERS.test(x.expression.name.text)) {
+      const r = root(x.expression.expression); const holdsAwait = x.pos <= awaitNode.pos && awaitNode.end <= x.end;
+      if (r && !local.has(r) && !holdsAwait && !(x.arguments.length && x.arguments.every(usesOnlyAwait))) found = `${r}.${x.expression.name.text}()`;
+    }
+    if (!ts.isFunctionLike(x)) ts.forEachChild(x, visit);
+  };
+  visit(body);
+  return found;
+}
+const MUTATING = /^(create|insert|update|upsert|delete|remove|save|write|post|put|patch|send|publish|emit|increment|enqueue|dispatch|commit|apply|process|handle)/i;
 function resultControlsFlow(awaitNode, loopNode) {
   const decl = awaitNode.parent;
   let names = new Set();

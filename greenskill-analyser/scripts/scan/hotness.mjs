@@ -95,6 +95,21 @@ function sizeEvidence(rule, node) {
 }
 const level = (s) => (s >= THRESHOLDS.FIX ? 'FIX' : s >= THRESHOLDS.MEASURE_FIRST ? 'MEASURE-FIRST' : 'SKIP');
 
+/** Length of the loop's iterable when it is an array literal or a same-file const initialised by one (<= 10 elements), else null. */
+function literalLoopSize(node) {
+  const loop = loopOf(node); if (!loop || loop.kind !== 'statement' || !loop.node.expression) return null;
+  let e = loop.node.expression;
+  const arrLen = (x) => { while (x && (ts.isAsExpression(x) || ts.isParenthesizedExpression(x) || ts.isSatisfiesExpression?.(x))) x = x.expression; return x && ts.isArrayLiteralExpression(x) ? x.elements.length : null; };
+  if (ts.isIdentifier(e)) {
+    let found = null;
+    const visit = (x) => { if (ts.isVariableDeclaration(x) && ts.isIdentifier(x.name) && x.name.text === e.text && x.initializer) found = x.initializer; ts.forEachChild(x, visit); };
+    visit(node.getSourceFile());
+    e = found;
+  }
+  const n = e ? arrLen(e) : null;
+  return n !== null && n <= 10 ? n : null;
+}
+
 export function triage(findingsDoc, { overrides = {} } = {}) {
   const root = findingsDoc.root;
   const graph = buildGraph(root);
@@ -114,6 +129,9 @@ export function triage(findingsDoc, { overrides = {} } = {}) {
     const notes = [];
     const se = sizeEvidence(f.rule, node); f.size_evidence = se.needed ? se.why : null;
     if (verdict === 'FIX' && se.needed && !se.ok) { verdict = 'MEASURE-FIRST'; notes.push('capped: ' + se.why + `; admission threshold needs n>=${f.rule === 'GS-001' ? 1000 : 100}`); }
+    const lit = f.rule === 'GS-003' ? literalLoopSize(node) : null;
+    if (verdict === 'FIX' && lit !== null) { verdict = 'MEASURE-FIRST'; notes.push(`capped: loop iterates a constant list of ${lit} literals (bounded: concurrency cannot pay off)`); }
+    if (verdict === 'FIX' && /ordering-sensitive/.test(f.risk ?? '')) { verdict = 'MEASURE-FIRST'; notes.push('capped: iteration order is observable (writes or multi-step body); parallelizing needs a human check'); }
     if (verdict === 'FIX' && /break\/return/.test(f.risk ?? '')) { verdict = 'MEASURE-FIRST'; notes.push('capped: loop has early exit, parallelizing changes which calls run'); }
     if (verdict === 'FIX' && ctx.reachability === 'unknown') { verdict = 'MEASURE-FIRST'; notes.push('capped: reachability unknown'); }
     if (f.fix_class === 'report-only' || f.admission !== 'admitted') { if (verdict === 'FIX') notes.push('capped: rule not admitted (report-only)'); verdict = verdict === 'SKIP' ? 'SKIP' : 'REPORT'; }
