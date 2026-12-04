@@ -7,8 +7,13 @@ import { enclosingSymbol, normalizedAst, hash, loopBoundNames } from './ast.mjs'
 import { suppressionFor } from './suppress.mjs';
 import { GS001, GS002, GS003, GS005 } from './rules/core-js.mjs';
 import { GS010 } from './rules/io.mjs';
+import { GS011, GS012, GS013, GS014, GS015, GS021, GS022 } from './rules/supabase.mjs';
+import { GS016, GS017, GS018, GS019 } from './rules/react.mjs';
 
-export const RULES = [GS001, GS002, GS003, GS005, GS010];
+// admission: 'admitted' = benchmark in eval/rule-admission passed; 'pending' = no benchmark yet -> report-only, never auto-fixed.
+for (const r of [GS001, GS002, GS003, GS005, GS010]) { r.admission = 'admitted'; r.loop = true; }
+GS002.loop = true;
+export const RULES = [GS001, GS002, GS003, GS005, GS010, GS011, GS012, GS013, GS014, GS015, GS016, GS017, GS018, GS019, GS021, GS022];
 const SCRIPT_KIND = { '.js': ts.ScriptKind.JS, '.mjs': ts.ScriptKind.JS, '.cjs': ts.ScriptKind.JS, '.jsx': ts.ScriptKind.JSX, '.ts': ts.ScriptKind.TS, '.mts': ts.ScriptKind.TS, '.cts': ts.ScriptKind.TS, '.tsx': ts.ScriptKind.TSX };
 const CONF_SYNTACTIC = 0.7, CONF_DEGRADED = 0.4;
 
@@ -53,7 +58,7 @@ export function scanSource(text, file, { rules = RULES, pkg = null } = {}) {
       in_loop: !!hit.loop, loop_kind: hit.loop ? (hit.loop.kind === 'callback' ? `.${hit.loop.method}()` : ts.SyntaxKind[hit.loop.node.kind]) : null,
       hot_context: null,              // filled by triage (Phase 5)
       confidence: degraded ? CONF_DEGRADED : CONF_SYNTACTIC,
-      severity: rule.severity, fix_class: hit.fix_class ?? 'template',
+      severity: rule.severity, admission: rule.admission, fix_class: rule.admission === 'admitted' ? (hit.fix_class ?? 'template') : 'report-only',
       hotness: null, verdict: null, rationale: null,
       risk: [rule.risk, hit.extraRisk].filter(Boolean).join(' '),
     };

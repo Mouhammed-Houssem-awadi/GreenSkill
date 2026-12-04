@@ -20,7 +20,7 @@ describe('matchers: one positive and one decoy fixture per rule', () => {
       if (f.includes('.positive.')) it(`${rule.id} flags ${f}`, () => {
         const hits = scan(text, f).findings.filter((x) => x.rule === rule.id);
         expect(hits.length).toBeGreaterThan(0);
-        for (const h of hits) { expect(h.in_loop).toBe(true); expect(h.end_line).toBeGreaterThanOrEqual(h.line); }
+        for (const h of hits) { if (rule.loop) expect(h.in_loop).toBe(true); expect(h.end_line).toBeGreaterThanOrEqual(h.line); }
       });
       else it(`${rule.id} ignores ${f}`, () => {
         expect(scan(text, f).findings.filter((x) => x.rule === rule.id)).toEqual([]);
