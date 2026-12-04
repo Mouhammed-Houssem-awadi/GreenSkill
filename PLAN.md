@@ -21,12 +21,12 @@ Legend: `[x]` done · `[ ]` todo · `[!]` blocked (reason noted)
 - [x] **Check**: every candidate rule has a recorded status; dropped/demoted rules documented with numbers; ≥5 rules admitted
 
 ## Phase 2 — Scanner core
-- [ ] TS compiler API with `allowJs`; file walker honoring include/exclude
-- [ ] Loop/hot-context analysis (for/while/map/forEach/reduce, async callbacks)
-- [ ] Findings schema with stable `fingerprint` (no line numbers), end line/column, `fix_class`, `severity`
-- [ ] Suppressions `// greenskill-ignore GS-xxx: reason`; low-confidence regex fallback
-- [ ] Matchers for admitted `core-js` + `io` rules, one fixture test file per rule
-- [ ] **Check**: `npm test` green; each matcher has ≥1 positive and ≥1 decoy fixture; fingerprint unchanged after inserting unrelated lines
+- [x] TS compiler API with `allowJs`; file walker honoring include/exclude
+- [x] Loop/hot-context analysis (for/while/map/forEach/reduce, async callbacks)
+- [x] Findings schema with stable `fingerprint` (no line numbers), end line/column, `fix_class`, `severity`
+- [x] Suppressions `// greenskill-ignore GS-xxx: reason`; degraded mode (see log: no regex fallback)
+- [x] Matchers for admitted `core-js` + `io` rules, one fixture test file per rule
+- [x] **Check**: `npm test` green; each matcher has ≥1 positive and ≥1 decoy fixture; fingerprint unchanged after inserting unrelated lines
 
 ## Phase 3 — Supabase + React matchers
 - [ ] `supabase` matchers: query in loop, `select('*')`/no columns, no limit/range, client per call/render, channel without `removeChannel`, repeated `auth.getSession`
@@ -98,3 +98,4 @@ Legend: `[x]` done · `[ ]` todo · `[!]` blocked (reason noted)
 - 2026-12-04: GS-005/006 split resolved: `new RegExp(constant)` in a loop is admitted (2–5x), regex literal in a loop is dropped (≈1x, noise). CLAUDE.md "regex literals and `new RegExp(str)` are cached" holds for literals only. Threshold for GS-001 varies between runs (n=100 vs 1000 at the margin): use n≥1000 as the conservative matcher condition. Admitted so far: GS-001, 002, 003 (proxy), 005 (4 of the ≥5 needed); dropped: 004, 006.
 - 2026-12-04: Phase 1 benchmarks complete (GS-001..012, Node 22.22.1). Admitted (8): GS-001 includes→Set (n≥1000 conservative), 002 spread-in-reduce, 003 await-loop→capped pool (proxy), 005 `new RegExp` in loop, 009 whole-lodash import → subpath (6.06x bytes), 010 fetch dedupe+cap (proxy), 011 supabase `.eq` loop→`.in()` (proxy, 5–106x), 012 sequential inserts→batch (proxy, 5–102x). Dropped: 004 string `+=`, 006 regex literal in loop, 007 structuredClone (0.45x: it is SLOWER than JSON clone here, and not behavior-preserving, so no rule). GS-008 sync fs: wall time shows no gain (~), but the real cost is event-loop blocking, which wall time doesn't capture; status kept 'dropped' on wall time, to be re-benchmarked with event-loop-lag metric in Phase 7 before final call (do not auto-fix meanwhile). Proxy rules (003, 010–012) are call-count/latency on a mocked 2ms client, labelled proxy; real gain depends on real latency.
 - 2026-12-04: Phase 0 baselines done (alfa 247/247; atomic-crm 12 sandbox-dependent baseline failures recorded). Remaining Phase 0: QuantiteQualite URL+branch, user's own repo (C3) URL.
+- 2026-12-04: Phase 2 scanner core done (greenskill-analyser/scripts/scan/: ast, walk, suppress, scan, index, rules/core-js, rules/io; GS-001/002/003/005/010). 24 tests green (fixture positive+decoy per rule, fingerprint stability under inserted lines, suppressions, degraded mode). DEVIATION: no regex fallback implemented; 'degraded' = AST on a file with syntax errors, confidence capped 0.4. Matchers are intra-file/syntactic (no type checker), confidence 0.7. Scan results: atomic-crm src/ 387 files → 22 findings (GS-001 10, GS-003 8, GS-002 4 after adding stream/flow-control guards); alfa-leetcode-api src/ 45 files → 0 findings (no loops over I/O; plausible, not yet verified by hand). GS-003/GS-001 guards are heuristics and unvalidated against a labelled set until Phase 4. `typescript` is imported from node_modules; vendoring is a Phase 9 packaging task. GS-005 admission threshold/GS-001 n≥1000 condition cannot be encoded statically; left to hotness.
