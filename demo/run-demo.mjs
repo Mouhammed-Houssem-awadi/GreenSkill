@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // greenskill-analyser demo: runs the REAL pipeline (scan -> triage -> fix -> measure -> report) on a small
-// sample project, with NO model calls and no credits. The only step a model normally does is writing the
-// template patch for the async-loop rule; here that patch is pre-written (demo/gs-003-edits.json), everything else is the shipped code.
+// sample project and replays a recorded real analysis: the GS-003 patch (demo/gs-003-edits.json) and the token ledger
+// (demo/recorded/tokens.json) come from the Claude Code session that analysed this same project; everything else is the shipped code, run live.
 //   node demo/run-demo.mjs [--pause] [--keep] [--runs 9]
 import { execFileSync, spawnSync } from 'node:child_process';
 import { cpSync, mkdtempSync, mkdirSync, writeFileSync, readFileSync, existsSync, symlinkSync, readdirSync } from 'node:fs';

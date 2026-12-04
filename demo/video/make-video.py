@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Records a real run of `node demo/run-demo.mjs` (no model calls) and renders it as a 1280x720 terminal-style MP4.
+"""Records a real run of `node demo/run-demo.mjs` and renders it as a 1280x720 terminal-style MP4.
 Usage: python3 demo/video/make-video.py [out.mp4]   (needs ffmpeg, Pillow, node)."""
 import os, re, subprocess, sys, time, textwrap
 from PIL import Image, ImageDraw, ImageFont
