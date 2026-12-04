@@ -1,7 +1,0 @@
-[
-  {
-    "file": "src/routes.ts",
-    "old": "  const out: number[] = [];\n  for (const id of ids) {\n    out.push(await fetchPrice(id));\n  }\n  return out;\n}",
-    "new": "  const limit = 5;\n  const out: number[] = new Array(ids.length);\n  let next = 0;\n  const worker = async (): Promise<void> => {\n    while (next < ids.length) {\n      const i = next++;\n      out[i] = await fetchPrice(ids[i]);\n    }\n  };\n  await Promise.all(Array.from({ length: Math.min(limit, ids.length) }, worker));\n  return out;\n}"
-  }
-]

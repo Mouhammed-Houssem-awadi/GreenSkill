@@ -76,9 +76,9 @@ Formule : coût de l'analyse ÷ gain par exécution. Entrées : `executions_per_
 
 ## 6. Script de démonstration (≈ 5 min)
 
-Préparer : `npm ci` à la racine. Détails, vidéo sous-titrée et sortie d'exemple : `demo/README.md`, `demo/video/`.
+Le dossier `demo/` (script, vidéo, sortie d'exemple) a été retiré du dépôt.
 
-1. `npm run demo:live` : la démo exécute le vrai pipeline et marque une pause entre les étapes. Commenter : **scan** (2 constats, AST) → **triage** (score et justification, 2 × `FIX`) → **correctif** (baseline sur le code non modifié, patch minimal, garde-fous, branches `green/*`, rien de poussé) → **mesure** (plages avant/après qui ne se chevauchent pas, **PROXY** sur GS-003, tas +8 % sur GS-001) → **rapport** → **coût en tokens et seuil de rentabilité** (tokens réels de la session enregistrée).
+1. Montrer le pipeline en direct sur un petit cible : `npm run validate-skill`, puis scan/triage/correctif/mesure/rapport via les CLIs de `greenskill-analyser/scripts/` → **scan** (constats, AST) → **triage** (score et justification) → **correctif** (baseline sur le code non modifié, patch minimal, garde-fous, branches `green/*`, rien de poussé) → **mesure** (plages avant/après qui ne se chevauchent pas, **PROXY** sur GS-003) → **rapport** → **coût en tokens et seuil de rentabilité**.
 2. Montrer un résultat nul : scan + triage sur `eval/targets/quantite-qualite` → « rien à corriger ».
 3. Montrer `docs/restitution/restitution.md` et `eval/results/summary.md` pour les runs réels déjà enregistrés (CollabNote, atomic-crm, QuantiteQualite, tokens et coûts).
 4. Conclure sur les limites (section 5) : ce qui est mesuré, ce qui est un proxy, ce qui reste à évaluer.

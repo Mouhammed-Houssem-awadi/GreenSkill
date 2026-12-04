@@ -11,9 +11,7 @@
     "bench:dev": "node eval/benchmark/score.mjs dev",
     "bench:test": "node eval/benchmark/score.mjs test",
     "results": "node eval/results/aggregate.mjs",
-    "validate-skill": "node greenskill-analyser/scripts/validate.mjs",
-    "demo": "node demo/run-demo.mjs",
-    "demo:live": "node demo/run-demo.mjs --pause"
+    "validate-skill": "node greenskill-analyser/scripts/validate.mjs"
   },
   "devDependencies": {
     "@vitest/coverage-v8": "^3.2.7",

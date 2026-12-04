@@ -1,2 +1,0 @@
-`tokens.json`: relevé d'usage réel de la session Claude Code qui a analysé ce même projet d'exemple (`/greenskill-analyser`, source `transcript`, approximatif): 986 k tokens au total dont ≈ 46 k non cachés, par phase (cadrage, scan, triage, correctif, mesure, rapport). La démo le rejoue dans le rapport; elle ne relance pas Claude.
-Le patch de GS-003 (`../gs-003-edits.json`) vient de cette même session.
