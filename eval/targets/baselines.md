@@ -51,3 +51,7 @@ Node 22.22.1 (a transitive dependency declares `^22.22.2`: EBADENGINE warning on
 ## QuantiteQualite re-pinned to 6bb8f1157cb4a01652326863a9416b721d17f1fb (upstream main after PR #18, fast-forward only; push still disabled)
 Gates: ci ok, typecheck ok, typecheck:server ok, tests 183/183 (24 files; fewer than before: the old server/mcp files were removed upstream), build ok.
 Scan: 52 files, 3 findings: GS-001 x2 (same constant-ERAS arrays, MEASURE-FIRST) and GS-022 x1 (`server/routes/era-events.ts:78`, REPORT: per-era read with named columns, no limit; bounded by the era's event count, a limit would truncate content). No FIX.
+
+## C3 candidate: hoangsonww/CollabNote-Fullstack-App @ 2925e88ba21d3b23b259a6b18a40238e26307898 (MIT, shallow clone, push disabled)
+Gates available: `cd backend && npx tsc --noEmit` (ok on clean clone). No usable test suite (`test` = start:dev; jest not installed; one `app.test.ts` with `@ts-nocheck`): behavior check = `unverified` + a mocked-Supabase scenario that asserts the recorded update set.
+Live `/greenskill-analyser` run: 23 files, 1 finding (GS-003 `NotesService.reorderNotes`, request handler, N independent UPDATEs, score 70 FIX). Fix on `green/GS-003` (commit d4379ca, local only): capped concurrency 5, duplicate ids deduped to last position. Measured (PROXY, 2 ms mock latency, 9 runs, probe hit 20x): wall median 48.7 ms -> 13.1 ms (-73%), ranges 46.2-54.6 vs 9.5-19.1 do not overlap; supabase updates 20 -> 20. Tokens ~1.40M (transcript, approximate). No energy claim (proxy).

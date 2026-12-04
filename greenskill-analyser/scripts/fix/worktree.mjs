@@ -1,5 +1,5 @@
 // Git worktree lifecycle + setup step (deps, env files, nested node_modules, pnpm symlinks).
-import { existsSync, mkdirSync, cpSync, readFileSync } from 'node:fs';
+import { existsSync, mkdirSync, cpSync, readFileSync, readdirSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, dirname, basename, resolve } from 'node:path';
 import { createHash } from 'node:crypto';
@@ -20,6 +20,20 @@ export async function createWorktree(repo, { rule, config = {} }) {
   return { repo, dir, branch, base: sha, setup };
 }
 
+/** Directories (depth <= 3, skipping node_modules/.git) that contain a package.json. */
+function packageDirs(root) {
+  const out = [];
+  const walk = (d, depth) => {
+    if (existsSync(join(d, 'package.json'))) out.push(d);
+    if (depth >= 3) return;
+    for (const e of readdirSync(d, { withFileTypes: true })) {
+      if (e.isDirectory() && !['node_modules', '.git', 'dist', 'build', '.next', 'coverage'].includes(e.name) && !e.name.startsWith('.')) walk(join(d, e.name), depth + 1);
+    }
+  };
+  walk(root, 0);
+  return out;
+}
+
 export async function setupWorktree(repo, dir, config = {}) {
   const log = [];
   // 1. untracked-but-needed files: .env*, plus config.copy_files
@@ -30,18 +44,31 @@ export async function setupWorktree(repo, dir, config = {}) {
     const isNm = name === 'node_modules' && f.split('/').length <= 4;
     if (isEnv || (config.copy_files ?? []).includes(f)) { cpSync(join(repo, f), join(dir, f), { recursive: true }); log.push(`copied ${f}`); }
     else if (isNm && !config.install) { // hardlink copy: independent tree, no reinstall, preserves pnpm relative symlinks
-      const r = await sh(`cp -al ${JSON.stringify(join(repo, f))} ${JSON.stringify(join(dir, f.replace(/\/$/, '')))}`, repo);
-      log.push(r.code === 0 ? `hardlinked ${f}` : `hardlink failed for ${f}: ${r.out.trim()}`);
+      const src = JSON.stringify(join(repo, f)), dst = JSON.stringify(join(dir, f.replace(/\/$/, '')));
+      let r = await sh(`cp -al ${src} ${dst}`, repo);
+      if (r.code === 0) log.push(`hardlinked ${f}`);
+      else { // cross-device (worktree in tmpdir, repo on another disk): plain copy
+        await sh(`rm -rf ${dst}`, repo);
+        r = await sh(`cp -a ${src} ${dst}`, repo);
+        log.push(r.code === 0 ? `copied ${f} (hardlink impossible: ${r.out.trim() || 'cross-device'})` : `copy failed for ${f}: ${r.out.trim()}`);
+      }
     }
   }
-  // 2. install when no node_modules could be reused
-  if (!existsSync(join(dir, 'node_modules')) && existsSync(join(dir, 'package.json'))) {
-    const cmd = config.install ?? (existsSync(join(dir, 'pnpm-lock.yaml')) ? 'pnpm install --frozen-lockfile --ignore-scripts'
-      : existsSync(join(dir, 'yarn.lock')) ? 'yarn install --frozen-lockfile --ignore-scripts'
-      : existsSync(join(dir, 'package-lock.json')) ? 'npm ci --ignore-scripts --prefer-offline' : 'npm install --ignore-scripts --prefer-offline');
-    const r = await sh(cmd, dir, { timeout: 900_000 });
-    log.push(`install: ${cmd} -> exit ${r.code}`);
-    if (r.code !== 0) throw new Error(`setup install failed: ${r.out.slice(-800)}`);
+  // 2. install in every package directory (root and workspaces/sub-packages such as backend/) that has no reusable node_modules
+  if (!config.install_skip) {
+    for (const pkgDir of packageDirs(dir)) {
+      if (existsSync(join(pkgDir, 'node_modules'))) continue;
+      const rel = pkgDir === dir ? '.' : pkgDir.slice(dir.length + 1);
+      const pj = JSON.parse(readFileSync(join(pkgDir, 'package.json'), 'utf8'));
+      const hasDeps = Object.keys({ ...pj.dependencies, ...pj.devDependencies }).length > 0;
+      if (!hasDeps && !config.install) continue;
+      const cmd = config.install ?? (existsSync(join(pkgDir, 'pnpm-lock.yaml')) ? 'pnpm install --frozen-lockfile --ignore-scripts'
+        : existsSync(join(pkgDir, 'yarn.lock')) ? 'yarn install --frozen-lockfile --ignore-scripts'
+        : existsSync(join(pkgDir, 'package-lock.json')) ? 'npm ci --ignore-scripts --prefer-offline' : 'npm install --ignore-scripts --prefer-offline');
+      const r = await sh(cmd, pkgDir, { timeout: 900_000 });
+      log.push(`install in ${rel}: ${cmd} -> exit ${r.code}`);
+      if (r.code !== 0) throw new Error(`setup install failed in ${rel}: ${r.out.slice(-800)}`);
+    }
   }
   return log;
 }
