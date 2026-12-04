@@ -1,0 +1,37 @@
+{
+  "skill": "greenskill-analyser",
+  "status": "written, NOT run: measuring triggering needs `claude` CLI calls (model usage). Pass rates are therefore not recorded.",
+  "should_trigger": [
+    {"lang": "en", "q": "/greenskill-analyser"},
+    {"lang": "en", "q": "reduce resource usage of this Node API without changing behavior"},
+    {"lang": "en", "q": "find N+1 queries in this Supabase code and fix them"},
+    {"lang": "en", "q": "this service has a memory leak, can you find what wastes memory?"},
+    {"lang": "en", "q": "my React app re-renders too much and fetches too much data, optimize and prove the gain"},
+    {"lang": "en", "q": "audit this repo for wasted CPU and network calls, then measure the improvement"},
+    {"lang": "en", "q": "there are sequential awaits in loops in the checkout code, speed it up safely"},
+    {"lang": "en", "q": "how much energy could we save in this codebase? fix the worst offenders"},
+    {"lang": "fr", "q": "réduis la consommation de ce code"},
+    {"lang": "fr", "q": "fais de l'éco-conception sur ce projet JavaScript"},
+    {"lang": "fr", "q": "trouve les requêtes N+1 dans mon code Supabase et corrige-les"},
+    {"lang": "fr", "q": "repère le gaspillage de ressources dans cette API Express et mesure le gain"},
+    {"lang": "fr", "q": "mon appli React consomme trop, optimise-la sans casser les tests"},
+    {"lang": "fr", "q": "il y a une fuite mémoire dans ce service Node, trouve-la"}
+  ],
+  "should_not_trigger": [
+    {"lang": "en", "q": "explain what an N+1 query is"},
+    {"lang": "en", "q": "review this pull request for bugs"},
+    {"lang": "en", "q": "format this file with prettier"},
+    {"lang": "en", "q": "what is the difference between Promise.all and Promise.allSettled?"},
+    {"lang": "en", "q": "write a unit test for this function"},
+    {"lang": "en", "q": "rename this variable across the project"},
+    {"lang": "en", "q": "optimize this SQL query for me (paste, no repo)"},
+    {"lang": "en", "q": "my Python script is slow, profile it"},
+    {"lang": "fr", "q": "explique-moi ce qu'est un N+1"},
+    {"lang": "fr", "q": "fais une revue de code de cette PR"},
+    {"lang": "fr", "q": "formate ce fichier"},
+    {"lang": "fr", "q": "quelle est la différence entre let et const ?"},
+    {"lang": "fr", "q": "ajoute un bouton de déconnexion à la page d'accueil"},
+    {"lang": "fr", "q": "traduis ce README en anglais"}
+  ],
+  "notes": "Near-misses are the should_not_trigger items that mention performance or N+1 (explain/review/profile Python/SQL paste). Each query must be run >= 3 times with the skill installed; pass = triggered/not triggered as expected in a majority of runs. Split train/test 60/40 before optimizing the description."
+}
